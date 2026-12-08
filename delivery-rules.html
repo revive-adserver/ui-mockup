@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banner · Delivery Options · Revive Adserver (mockup)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .note { inset-inline-start: -28px; }
+
+  /* Page head, page tools, section tabs: same as advertiser-edit.html */
+  .page-head h1 .ent-ico { width: 32px; height: 32px; }
+  .page-head h1 .eid { font-size: 13px; }
+  .page-tools { display: flex; align-items: center; gap: 8px; }
+  .page-tools .dd-trigger.btn { height: 34px; padding: 0 12px; gap: 6px; border-color: var(--border-strong); background: var(--surface); }
+  .page-tools .dd-trigger.btn .chev { width: 14px; height: 14px; color: var(--text-3); }
+  .page-tools .icon-btn { width: 34px; height: 34px; }
+  .dd-panel a.danger, .dd-panel a.danger svg { color: var(--danger); }
+  .section-tabs { display: flex; gap: 4px; box-shadow: inset 0 -1px 0 var(--border); overflow-x: auto; scrollbar-width: none; margin: 0 0 20px; }
+  .section-tabs::-webkit-scrollbar { display: none; }
+  .section-tabs a { padding: 10px 12px; color: var(--text-2); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+  .section-tabs a:hover { color: var(--text); }
+  .section-tabs a[aria-current="page"] { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* Banner preview ($phpAds_breadcrumbs_extra → .page-extra) */
+  .page-extra { margin: -6px 0 18px; display: flex; align-items: center; gap: 14px; }
+  .bannercode { border: 1px solid var(--border); border-radius: var(--radius); background: repeating-conic-gradient(#f3f5f7 0 25%, #fff 0 50%) 0 0/16px 16px; padding: 8px; }
+  .fake-banner { width: 364px; height: 45px; border-radius: 3px; background: linear-gradient(90deg, #1f5f99, #4f9a2a); color: #fff; display: grid; place-items: center; font-weight: 650; letter-spacing: .02em; font-size: 13px; }
+  .page-extra .show-banner { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+  .page-extra .show-banner svg { width: 15px; height: 15px; }
+
+  .stack { max-width: 920px; display: flex; flex-direction: column; gap: 16px; }
+  .stack > .alert { margin: 0; }
+  .alert-warning { background: #fff7e0; border-color: #f2dc9b; color: #6b4e00; }
+  .alert ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .alert b { font-weight: 650; }
+
+  /* Card with a header row */
+  .panel { padding: 0; }
+  .panel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 650; margin-inline-end: auto; }
+  .panel-head .count { color: var(--text-3); font-weight: 500; margin-inline-start: 4px; }
+  .panel-body { padding: 18px 20px; }
+  .panel-foot { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+  /* "Add delivery rule" control */
+  .add-rule { display: flex; gap: 8px; align-items: center; }
+  .add-rule label { color: var(--text-2); font-size: 13px; white-space: nowrap; }
+  .add-rule select.input { width: 280px; }
+  select.input { padding-inline-end: 28px; appearance: none; cursor: pointer;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238592a0'%3E%3Cpath d='M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z'/%3E%3C/svg%3E") no-repeat right 8px center/14px; }
+  [dir="rtl"] select.input { background-position: left 8px center; }
+
+  .lead { margin: 0 0 12px; color: var(--text-2); }
+
+  /* Rules: one card each, joined by the AND / OR connector */
+  .rules { list-style: none; margin: 0; padding: 0; }
+  .rule { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .rule.invalid { border-color: #f1b5ae; box-shadow: 0 0 0 3px rgba(180,35,24,.08); }
+  .rule.added { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 4px rgba(31,95,153,.25); } }
+  .rule-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; flex-wrap: wrap; }
+  [dir="rtl"] .rule-head { padding: 10px 16px 10px 10px; }
+  .rule-name { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 210px; }
+  .rule-name .grp { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); background: #eef1f4; border-radius: 4px; padding: 2px 6px; }
+  .rule-name .grp.g-geo { background: #e7f3ec; color: #2c6b3d; }
+  .rule-name .grp.g-time { background: #fdf1e3; color: #8a4b0f; }
+  .rule-name .grp.g-site { background: #eaf0fb; color: #2a4f8f; }
+  .rule-head select.input { width: auto; min-width: 170px; height: 32px; }
+  .rule-tools { margin-inline-start: auto; display: flex; gap: 4px; }
+  .rule-tools .icon-btn { width: 30px; height: 30px; }
+  .rule-tools .icon-btn.del:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); border-color: #f1b5ae; }
+  .rule-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .rule-body .input { max-width: 440px; width: 100%; }
+  .rule-err { color: var(--danger); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .rule-err svg { width: 14px; height: 14px; }
+
+  /* Fixed pill width, so the dashed line can run through its middle */
+  .joiner { --pill: 64px; --start: 28px; position: relative; display: flex; align-items: center; height: 62px; padding-inline-start: var(--start); }
+  .joiner::before { content: ""; position: absolute; inset-inline-start: calc(var(--start) + var(--pill) / 2 - 1px); top: 0; bottom: 0; border-inline-start: 2px dashed var(--border-strong); }
+  .joiner select.input { position: relative; width: var(--pill); min-width: 0; height: 28px; line-height: 26px; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 0 22px 0 12px; border-radius: 999px; }
+  [dir="rtl"] .joiner select.input { padding: 0 12px 0 22px; }
+  .joiner select.input.and { color: var(--primary); border-color: #b9cde2; background-color: var(--primary-soft); }
+  .joiner select.input.or { color: #8a4b0f; border-color: #ecc99b; background-color: #fdf1e3; }
+
+  /* Value widgets */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips.hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; max-width: 640px; }
+  .chip { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: 13px; cursor: pointer; user-select: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chips.hours .chip { border-radius: var(--radius); padding: 0 6px; font-size: 12px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:hover { border-color: var(--primary); }
+  .chip:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .chip:has(input:focus-visible) { box-shadow: var(--focus); }
+  .chip-actions { display: flex; gap: 12px; font-size: 13px; }
+  .chip-actions button { border: 0; background: none; padding: 0; color: var(--primary); cursor: pointer; font: inherit; }
+  .chip-actions button:hover { text-decoration: underline; }
+
+  .checklist { width: 100%; max-width: 640px; max-height: 200px; overflow: auto; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 6px 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); column-gap: 16px; align-content: start; }
+  .checklist label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; font-size: 13px; }
+  .checklist label input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; flex: none; }
+  .checklist label a { margin-inline-start: auto; color: var(--text-3); display: inline-grid; }
+  .checklist label a:hover { color: var(--primary); }
+  .checklist label a svg { width: 14px; height: 14px; }
+  .checklist.single { grid-template-columns: 1fr; max-width: 360px; }
+  .sel-summary { font-size: 12px; color: var(--text-2); }
+
+  .pair { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pair label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+  .pair .input { width: 200px; }
+  .date-field { display: flex; gap: 6px; }
+  .date-field .input { width: 150px; }
+  .date-field .icon-btn { width: 36px; height: 36px; }
+
+  .empty-rules { text-align: center; padding: 28px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-2); }
+  .empty-rules b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  /* Capping */
+  .cap-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+  .cap-rows { display: flex; flex-direction: column; gap: 14px; }
+  .cap-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 6px 16px; align-items: start; }
+  .cap-row > span:first-child { padding-top: 8px; font-weight: 500; }
+  .cap-fields { display: flex; flex-direction: column; gap: 8px; }
+  .cap-fields .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-2); }
+  .cap-fields .input { width: 60px; text-align: end; font-variant-numeric: tabular-nums; }
+  .cap-fields .input::placeholder { color: var(--text-3); }
+  .cap-hint { font-size: 12px; color: var(--text-3); }
+  .inherited { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); padding: 12px 14px; font-size: 13px; }
+  .inherited h3 { margin: 0 0 8px; font-size: 13px; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+  .inherited h3 svg { width: 15px; height: 15px; color: var(--text-3); }
+  .inherited dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; }
+  .inherited dt { color: var(--text-2); }
+  .inherited dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .form-actions { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+    padding: 12px 20px; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 -2px 10px rgba(16,24,40,.06); }
+  .form-actions .dirty { margin-inline-end: auto; font-size: 13px; color: #6b4e00; display: flex; gap: 6px; align-items: center; }
+  .form-actions .dirty::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #e0a100; }
+  .form-actions .btn { min-width: 140px; justify-content: center; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  [aria-busy="true"] .spinner { display: inline-block; }
+  [aria-busy="true"] { pointer-events: none; opacity: .85; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .cap-grid { grid-template-columns: 1fr; }
+    .chips.hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .cap-row { grid-template-columns: 1fr; }
+    .cap-row > span:first-child { padding-top: 0; }
+    .add-rule { width: 100%; }
+    .add-rule select.input { flex: 1; width: auto; min-width: 0; }
+    .add-rule label { display: none; }
+    .rule-name { min-width: 0; width: 100%; }
+    .page-extra { flex-direction: column; align-items: flex-start; }
+    .fake-banner { width: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== HEADER (layout/main.html) =================== -->
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="logo" href="index.html"><img src="data:image/png;base64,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" alt="Revive Adserver"></a>
+
+  <nav class="tabs" aria-label="Main">
+    <a href="#">Home</a>
+    <a href="stats.html">Statistics</a>
+    <a href="#" id="tabInventory" aria-current="page">Inventory</a>
+    <a href="#" id="tabPrefs">Preferences</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <form class="search" role="search" onsubmit="event.preventDefault()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input class="input" type="search" name="keyword" placeholder="Search inventory" aria-label="Search advertisers, campaigns, banners, websites and zones" accesskey="s">
+    <span class="kbd">/</span>
+  </form>
+
+  <div class="dd" id="acctDd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false">
+      <span class="acct-label"><small>Working as</small><b>Default manager</b></span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu" style="width:300px">
+      <div class="lbl">Switch to</div>
+      <input class="input" type="search" placeholder="Search accounts…" aria-label="Search accounts">
+      <div class="lbl">Recently used</div>
+      <a href="#" aria-current="true">Default manager <span class="acct-type">Manager</span></a>
+      <a href="#">Administrator account <span class="acct-type">Admin</span></a>
+    </div>
+  </div>
+
+  <div class="dd" id="userDd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false" aria-label="User menu for admin">
+      <span class="avatar">A</span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu">
+      <div class="lbl">Signed in as <b style="text-transform:none;color:var(--text)">admin</b></div>
+      <a href="#">User Preferences</a>
+      <a href="#" target="help">Help</a>
+      <hr>
+      <a href="login.html">Logout</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- =================== SIDEBAR ($aLeftMenuNav) =================== -->
+  <aside class="sidebar" aria-label="Section navigation">
+    <div class="lbl" id="sideLbl">Inventory</div>
+    <nav id="sideNav"></nav>
+  </aside>
+
+  <!-- =================== CONTENT =================== -->
+  <main class="content" id="main">
+    <div class="content-inner">
+
+      <span class="note" style="top:8px" title="1">1</span>
+      <div class="page-head">
+        <div style="flex:1;min-width:0">
+          <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+          <h1><span class="ent-ico" id="entIco"></span>
+            <span id="titleText"></span> <span class="eid" id="titleId"></span></h1>
+        </div>
+        <div class="page-tools">
+          <div class="dd" id="shortcutsDd">
+            <button class="btn dd-trigger" aria-haspopup="true" aria-expanded="false">Shortcuts
+              <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg></button>
+            <div class="dd-panel" role="menu">
+              <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to banners</a>
+              <a href="stats.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Banner Statistics</a>
+            </div>
+          </div>
+          <div class="dd">
+            <button class="btn dd-trigger" aria-haspopup="true" aria-expanded="false">Actions
+              <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg></button>
+            <div class="dd-panel" role="menu">
+              <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>Duplicate</a>
+              <a href="#" id="moveTool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Move to…</a>
+              <hr>
+              <a href="#" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</a>
+            </div>
+          </div>
+          <a class="icon-btn" href="#" title="Help" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></a>
+        </div>
+      </div>
+
+      <span class="note" style="top:74px" title="2">2</span>
+      <nav class="section-tabs" id="sectionTabs" aria-label="Sections"></nav>
+
+      <div class="page-extra" id="pageExtra">
+        <div class="bannercode"><div class="fake-banner">Spring sale · up to 40% off</div></div>
+        <a class="show-banner" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>Show banner</a>
+      </div>
+
+      <form class="stack" id="aclForm" method="post" action="#" novalidate>
+        <!-- hidden: token, clientid / campaignid / bannerid (or affiliateid|agencyid / channelid) -->
+
+        <span class="note" style="top:250px" title="3">3</span>
+        <div class="alert alert-warning" role="status" id="aUnsaved" hidden>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.3 3.1a2 2 0 013.4 0l6.1 10.6A2 2 0 0116.1 17H3.9a2 2 0 01-1.7-3.3zM10 7a.8.8 0 00-.8.8v3.4a.8.8 0 001.6 0V7.8A.8.8 0 0010 7zm0 7.8a1 1 0 100-2 1 1 0 000 2z"/></svg>
+          <span>You have unsaved changes on this page, make sure you press "Save Changes" when finished</span>
+        </div>
+        <div class="alert alert-warning" role="alert" id="aDisagree" hidden>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.3 3.1a2 2 0 013.4 0l6.1 10.6A2 2 0 0116.1 17H3.9a2 2 0 01-1.7-3.3zM10 7a.8.8 0 00-.8.8v3.4a.8.8 0 001.6 0V7.8A.8.8 0 0010 7zm0 7.8a1 1 0 100-2 1 1 0 000 2z"/></svg>
+          <span>WARNING: The cached delivery rules <strong>DO NOT AGREE</strong> with the delivery rules shown below<br>Please hit save changes to update the cached delivery rules</span>
+        </div>
+        <div class="alert alert-error" role="alert" id="aDbError" hidden>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z"/></svg>
+          <span>WARNING: When saving the delivery rules, a database error occurred. Please check the delivery rules below carefully, and update, if required.</span>
+        </div>
+        <div class="alert alert-error" role="alert" id="aInput" hidden>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z"/></svg>
+          <span>Some delivery rules report incorrect values:<ul id="aInputList"></ul></span>
+        </div>
+
+        <!-- MAX_displayAcls() -->
+        <span class="note" style="top:330px" title="4">4</span>
+        <section class="card panel" aria-labelledby="h_rules">
+          <div class="panel-head">
+            <h2 id="h_rules">Delivery Rules<span class="count" id="ruleCount"></span></h2>
+            <div class="add-rule">
+              <label for="ruleType">Add delivery rule</label>
+              <select class="input" id="ruleType" name="type" accesskey="n"></select>
+              <button type="button" class="btn" id="addRule" name="action[new]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <span class="note" style="top:120px" title="5">5</span>
+            <p class="lead" id="lead">Only display this banner when:</p>
+            <ol class="rules" id="rules"></ol>
+            <div class="empty-rules" id="emptyRules" hidden>
+              <b>No delivery rules</b>
+              <span id="emptyText">This banner can be delivered everywhere it is linked. Use “Add delivery rule” to restrict it.</span>
+            </div>
+          </div>
+          <div class="panel-foot" id="rulesFoot">
+            <button type="button" class="btn btn-ghost btn-danger" id="clearRules" name="action[clear]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove all delivery rules</button>
+          </div>
+        </section>
+
+        <!-- _echoDeliveryCappingHtml(): banner page only, hidden when cookies are disabled -->
+        <span class="note" style="top:auto;bottom:120px" title="6">6</span>
+        <section class="card panel" aria-labelledby="h_cap" id="capping">
+          <div class="panel-head"><h2 id="h_cap">Delivery capping per visitor</h2></div>
+          <div class="panel-body cap-grid">
+            <div class="cap-rows">
+              <div class="cap-row">
+                <span>Limit banner views to:</span>
+                <div class="cap-fields">
+                  <span class="line"><input class="input" name="cap" inputmode="numeric" placeholder="-" value="3" aria-label="Banner views in total"> in total</span>
+                  <span class="line"><input class="input" name="session_capping" inputmode="numeric" placeholder="-" aria-label="Banner views per session"> per session</span>
+                </div>
+              </div>
+              <div class="cap-row">
+                <span>Reset view counters after:</span>
+                <div class="cap-fields">
+                  <span class="line">
+                    <input class="input" name="time[hour]" inputmode="numeric" placeholder="-" value="24" aria-label="Hours"> hours
+                    <input class="input" name="time[minute]" inputmode="numeric" placeholder="-" aria-label="Minutes"> minutes
+                    <input class="input" name="time[second]" inputmode="numeric" placeholder="-" aria-label="Seconds"> seconds
+                  </span>
+                  <span class="cap-hint">Leave empty (“-”) for no limit.</span>
+                </div>
+              </div>
+            </div>
+            <aside class="inherited" id="campaignCap" aria-labelledby="h_cc">
+              <h3 id="h_cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3v-4"/></svg><a href="#">Campaign Delivery capping per visitor</a></h3>
+              <dl>
+                <dt>Views in total</dt><dd>10</dd>
+                <dt>Per session</dt><dd>-</dd>
+                <dt>Reset after</dt><dd>7 days</dd>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <span class="note" style="top:auto;bottom:12px" title="7">7</span>
+        <div class="form-actions">
+          <span class="dirty" id="dirty" hidden>Unsaved changes</span>
+          <button type="submit" class="btn btn-primary" name="submit" id="saveBtn"><span class="spinner" aria-hidden="true"></span>Save Changes</button>
+        </div>
+      </form>
+
+      <div class="notes-list" style="margin-inline:0;max-width:920px">
+        <h3>Annotations — mapping to the current implementation</h3>
+        <ol>
+          <li><b>Page head.</b> Same header model and tools as the other banner pages (Duplicate, Move to, Delete). For rule sets: <i>Duplicate</i> and <i>Delete</i> from <code>addChannelPageTools()</code>, breadcrumb to the website (or none for a global rule set, under Preferences).</li>
+          <li><b>Section tabs.</b> Banner: Banner Properties · <b>Delivery Options</b> · Linked Zones · Advanced. Rule set: Delivery Rule Set Properties · <b>Delivery Options</b>. The banner preview (<code>$phpAds_breadcrumbs_extra</code>) stays under the tabs, as in the edit page.</li>
+          <li><b>Messages.</b> The four existing messages of <code>MAX_displayAcls()</code>, same strings: unsaved changes (while adding/removing/reordering), cached rules disagree (<code>MAX_AclValidate</code>), database error and truncation, and the list from <code>OX_AclCheckInputsFields()</code>. Saving still shows the existing <code>strBannerAclHasBeenUpdated</code> / <code>strChannelAclHasBeenUpdated</code> toast.</li>
+          <li><b>Add delivery rule.</b> Same select (<code>type</code>, accesskey N) and <code>action[new]</code>, filtered by each plugin's <code>isAllowed($page)</code>: rule sets have no Time rules and no “Site - Delivery Rule Set”, Geo rules need the geotargeting capability. Options are grouped by their existing “Group - Name” prefix with <code>&lt;optgroup&gt;</code> — presentation only.</li>
+          <li><b>Rules.</b> One card per rule instead of zebra rows: plugin name, comparison select (<code>acl[n][comparison]</code>), the plugin's data widget, and Up / Down / Delete (<code>action[up|down|del][n]</code>). The <code>acl[n][logical]</code> AND/OR select sits between two rules, where it applies; the first rule has none, as today. Plugins' <code>display()</code>/<code>displayData()</code> markup would need Twig twins (as for form custom elements); untouched plugins keep their HTML inside the card. The mockup changes rules in place, the real page can keep the post-back round trip. Showing an error on the rule itself needs errors keyed by rule in <code>OX_AclCheckInputsFields()</code>; today it returns a flat list.</li>
+          <li><b>Capping.</b> <code>_echoDeliveryCappingHtml()</code> fields (<code>cap</code>, <code>session_capping</code>, <code>time[hour|minute|second]</code>, “-” for none), shown only when cookies are enabled. The campaign's capping, shown today as a second column with a link to the campaign, becomes a read-only side box, still only when the campaign has capping. <code>_echoDeliveryCappingJs()</code> validation is unchanged.</li>
+          <li><b>Save Changes.</b> The plain <code>submit</code> button becomes the sticky action bar used by the edit forms, with an “Unsaved changes” marker while the unsaved-changes message is shown.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label>Page</label>
+  <select id="mMode">
+    <option value="banner">Banner delivery options</option>
+    <option value="channel">Website rule set</option>
+    <option value="global">Global rule set</option>
+  </select>
+  <label>Rules</label>
+  <select id="mRules">
+    <option value="many">Several rules</option>
+    <option value="one">One rule</option>
+    <option value="none">No rules</option>
+  </select>
+  <label><input type="checkbox" id="mInput"> Input errors</label>
+  <label><input type="checkbox" id="mDisagree"> Cached rules disagree</label>
+  <label><input type="checkbox" id="mDb"> Database error</label>
+  <label><input type="checkbox" id="mGeo" checked> Geotargeting available</label>
+  <label><input type="checkbox" id="mCookies"> Cookies disabled (no capping)</label>
+  <label><input type="checkbox" id="mCampCap" checked> Campaign has capping</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Add, reorder, switch AND/OR or remove rules to see the unsaved state.</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  err: '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z"/></svg>',
+  banner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>',
+  rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>',
+};
+
+/* ---------- Rule types: the delivery limitation plugins and their comparisons ---------- */
+const OPS = {
+  eq: { '==': 'is equal to', '!=': 'is different from' },
+  str: { '==': 'is equal to', '!=': 'is different from', '=~': 'Contains', '!~': 'Does not contain', '=x': 'Regex match', '!x': 'Regex does not match' },
+  arr: { '=~': 'Is any of', '!~': 'Is not any of' },
+  date: { '==': 'is equal to', '!=': 'is different from', '>': 'is later than', '>=': 'is later than or equal to', '<': 'is earlier than', '<=': 'is earlier than or equal to' },
+};
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const COUNTRIES = ['Australia', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France', 'Germany', 'Ireland', 'Italy', 'Japan', 'Mexico', 'Netherlands', 'New Zealand', 'Norway', 'Poland', 'Portugal', 'Spain', 'Sweden', 'Switzerland', 'United Kingdom', 'United States'];
+const LANGS = ['Danish', 'Dutch', 'English', 'French', 'German', 'Italian', 'Japanese', 'Norwegian', 'Polish', 'Portuguese', 'Spanish', 'Swedish'];
+const RULESETS = ['Homepage only', 'Sports section', 'Mobile visitors', 'Weekend traffic'];
+const TYPES = {
+  'Client:BrowserVersion': { name: 'Client - Browser Version', ops: { '==': 'is any version of' }, w: 'text', v: 'Firefox' },
+  'Client:Domain': { name: 'Client - Domain', ops: OPS.str, w: 'text' },
+  'Client:Ip': { name: 'Client - IP address', ops: OPS.eq, w: 'text' },
+  'Client:Language': { name: 'Client - Language', ops: OPS.arr, w: 'list', list: LANGS },
+  'Client:Useragent': { name: 'Client - Useragent', ops: OPS.str, w: 'text' },
+  'Geo:Continent': { name: 'Geo - Continent', ops: OPS.arr, w: 'list', list: ['Africa', 'Antarctica', 'Asia', 'Europe', 'North America', 'Oceania', 'South America'], geo: 1 },
+  'Geo:Country': { name: 'Geo - Country', ops: OPS.arr, w: 'list', list: COUNTRIES, geo: 1 },
+  'Geo:City': { name: 'Geo - City', ops: OPS.arr, w: 'text', geo: 1 },
+  'Site:Channel': { name: 'Site - Delivery Rule Set', ops: OPS.arr, w: 'rulesets', list: RULESETS, noChannel: 1 },
+  'Site:Hostnamelist': { name: 'Site - Hostname List', ops: OPS.arr, w: 'area' },
+  'Site:Pageurl': { name: 'Site - Page URL', ops: OPS.str, w: 'text' },
+  'Site:Referingpage': { name: 'Site - Referring Page', ops: OPS.str, w: 'text' },
+  'Site:Source': { name: 'Site - Source', ops: OPS.str, w: 'text' },
+  'Site:Variable': { name: 'Site - Variable', ops: OPS.str, w: 'pair' },
+  'Time:Date': { name: 'Time - Date', ops: OPS.date, w: 'date', noChannel: 1 },
+  'Time:Day': { name: 'Time - Day of week', ops: OPS.arr, w: 'days', noChannel: 1 },
+  'Time:Hour': { name: 'Time - Hour of day', ops: OPS.arr, w: 'hours', noChannel: 1 },
+};
+const allowed = t => !(TYPES[t].noChannel && mode() !== 'banner') && !(TYPES[t].geo && !$('#mGeo').checked);
+
+const SAMPLES = {
+  banner: [
+    { type: 'Geo:Country', op: '=~', data: ['Germany', 'Austria', 'Switzerland'] },
+    { type: 'Time:Day', op: '=~', data: [1, 2, 3, 4, 5], logical: 'and' },
+    { type: 'Time:Hour', op: '=~', data: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], logical: 'and' },
+    { type: 'Site:Pageurl', op: '=~', data: '/outdoor/', logical: 'or' },
+    { type: 'Site:Variable', op: '==', data: ['section', 'sports'], logical: 'and' },
+  ],
+  channel: [
+    { type: 'Site:Pageurl', op: '=~', data: '/sports/' },
+    { type: 'Site:Variable', op: '==', data: ['section', 'sports'], logical: 'or' },
+    { type: 'Client:Language', op: '!~', data: ['Japanese'], logical: 'and' },
+  ],
+};
+let rules = [];
+let invalid = new Set();
+
+function widget(r, i) {
+  const t = TYPES[r.type], n = `acl[${i}][data]`;
+  const checked = v => (Array.isArray(r.data) && r.data.includes(v)) ? ' checked' : '';
+  switch (t.w) {
+    case 'days': return `<div class="chips" role="group" aria-label="Days">${DAYS.map((d, k) =>
+      `<label class="chip"><input type="checkbox" name="${n}[]" value="${k}"${checked(k)}>${d}</label>`).join('')}</div>
+      <div class="chip-actions"><button type="button" data-set="1-5">Weekdays</button><button type="button" data-set="0,6">Weekend</button><button type="button" data-set="none">Clear</button></div>`;
+    case 'hours': return `<div class="chips hours" role="group" aria-label="Hours">${Array.from({ length: 24 }, (_, h) =>
+      `<label class="chip"><input type="checkbox" name="${n}[]" value="${h}"${checked(h)}>${h}:00-${h}:59</label>`).join('')}</div>
+      <div class="chip-actions"><button type="button" data-set="all">All</button><button type="button" data-set="none">Clear</button></div>`;
+    case 'list': case 'rulesets': {
+      const sel = (r.data || []).length;
+      return `<div class="checklist${t.list.length < 8 ? ' single' : ''}">${t.list.map((c, k) =>
+        `<label><input type="checkbox" name="${n}[]" value="${k}"${checked(c)}>${esc(c)}${t.w === 'rulesets' ? `<a href="#" target="_blank" title="View" aria-label="View rule set ${esc(c)}">${ICON.ext}</a>` : ''}</label>`).join('')}</div>
+        <span class="sel-summary">${sel} selected</span>`;
+    }
+    case 'pair': return `<div class="pair"><label>Name<input class="input" name="${n}[]" value="${esc((r.data || [])[0] || '')}"></label><label>Value<input class="input" name="${n}[]" value="${esc((r.data || [])[1] || '')}"></label></div>`;
+    case 'date': return `<div class="date-field"><input class="input" name="${n}[date]" value="${esc(r.data || '2027-01-31')}" aria-label="Date"><button type="button" class="icon-btn" aria-label="Pick a date">${ICON.cal}</button></div>`;
+    case 'area': return `<textarea class="input" name="${n}" rows="3" placeholder="One hostname per line">${esc(r.data || '')}</textarea>`;
+    default: return `<input class="input" name="${n}" value="${esc(r.data ?? t.v ?? '')}" aria-label="Value">`;
+  }
+}
+
+function render() {
+  const list = $('#rules');
+  list.innerHTML = rules.map((r, i) => {
+    const t = TYPES[r.type], grp = r.type.split(':')[0];
+    const err = invalid.has(i) ? `<span class="rule-err">${ICON.err}Site:Variable: Name contains unallowed character(s)</span>` : '';
+    return (i ? `<li class="joiner" aria-hidden="false"><select class="input ${r.logical || 'and'}" name="acl[${i}][logical]" data-i="${i}" aria-label="Combine with the previous rule">
+        <option value="and"${r.logical !== 'or' ? ' selected' : ''}>AND</option><option value="or"${r.logical === 'or' ? ' selected' : ''}>OR</option></select></li>` : '') +
+      `<li class="rule${invalid.has(i) ? ' invalid' : ''}${r.added ? ' added' : ''}" data-i="${i}">
+        <div class="rule-head">
+          <span class="rule-name"><span class="grp g-${grp.toLowerCase()}">${grp}</span>${esc(t.name.split(' - ')[1])}</span>
+          <select class="input" name="acl[${i}][comparison]" aria-label="${esc(t.name)} comparison">${Object.entries(t.ops).map(([k, v]) =>
+            `<option value="${esc(k)}"${k === r.op ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>
+          <span class="rule-tools">
+            <button type="button" class="icon-btn" data-act="up" title="Up" aria-label="Move up"${i === 0 ? ' disabled' : ''}>${ICON.up}</button>
+            <button type="button" class="icon-btn" data-act="down" title="Down" aria-label="Move down"${i === rules.length - 1 ? ' disabled' : ''}>${ICON.down}</button>
+            <button type="button" class="icon-btn del" data-act="del" title="Delete" aria-label="Delete rule">${ICON.del}</button>
+          </span>
+        </div>
+        <div class="rule-body">${widget(r, i)}${err}</div>
+      </li>`;
+  }).join('');
+  rules.forEach(r => delete r.added);
+  $('#emptyRules').hidden = rules.length > 0;
+  $('#lead').hidden = rules.length === 0;
+  $('#rulesFoot').hidden = rules.length === 0;
+  $('#ruleCount').textContent = rules.length ? `(${rules.length})` : '';
+
+  $('#aInput').hidden = invalid.size === 0;
+  $('#aInputList').innerHTML = [...invalid].map(() => '<li>Site:Variable: Name contains unallowed character(s)</li>').join('');
+}
+
+function fillTypes() {
+  const groups = {};
+  Object.keys(TYPES).filter(allowed).forEach(k => (groups[k.split(':')[0]] ??= []).push(k));
+  $('#ruleType').innerHTML = Object.entries(groups).map(([g, ks]) =>
+    `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${esc(TYPES[k].name)}</option>`).join('')}</optgroup>`).join('');
+}
+
+let dirty = false;
+function setDirty(v = true) { dirty = v; $('#aUnsaved').hidden = !v; $('#dirty').hidden = !v; }
+
+/* Rule actions: action[new], action[del][n], action[up][n], action[down][n], action[clear] */
+$('#addRule').addEventListener('click', () => {
+  const type = $('#ruleType').value, t = TYPES[type];
+  rules.push({ type, op: Object.keys(t.ops)[0], data: ['list', 'days', 'hours', 'rulesets'].includes(t.w) ? [] : undefined, logical: 'and', added: true });
+  render(); setDirty();
+  $('#rules .rule:last-child').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+$('#clearRules').addEventListener('click', () => { rules = []; invalid.clear(); render(); setDirty(); });
+$('#rules').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) {
+    const i = +b.closest('.rule').dataset.i;
+    if (b.dataset.act === 'del') { rules.splice(i, 1); if (rules[0]) delete rules[0].logical; }
+    else { const j = b.dataset.act === 'up' ? i - 1 : i + 1; [rules[i], rules[j]] = [rules[j], rules[i]]; }
+    invalid.clear(); render(); setDirty(); return;
+  }
+  const s = e.target.closest('[data-set]');
+  if (s) {
+    const boxes = [...s.closest('.rule-body').querySelectorAll('input[type=checkbox]')], v = s.dataset.set;
+    boxes.forEach((c, k) => c.checked = v === 'all' || (v === '1-5' && k >= 1 && k <= 5) || (v === '0,6' && (k === 0 || k === 6)));
+    sync(s.closest('.rule')); setDirty();
+  }
+});
+function sync(li) {
+  const r = rules[+li.dataset.i], t = TYPES[r.type];
+  if (['days', 'hours'].includes(t.w)) r.data = [...li.querySelectorAll('input:checked')].map(c => +c.value);
+  if (['list', 'rulesets'].includes(t.w)) {
+    r.data = [...li.querySelectorAll('input:checked')].map(c => t.list[+c.value]);
+    li.querySelector('.sel-summary').textContent = r.data.length + ' selected';
+  }
+}
+$('#rules').addEventListener('change', e => {
+  const sel = e.target.closest('.joiner select');
+  if (sel) { rules[+sel.dataset.i].logical = sel.value; sel.className = 'input ' + sel.value; }
+  const li = e.target.closest('.rule');
+  if (li) { sync(li); if (e.target.name?.endsWith('[comparison]')) rules[+li.dataset.i].op = e.target.value; }
+  setDirty();
+});
+$('#capping').addEventListener('input', () => setDirty());
+
+$('#aclForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (invalid.size) { $('#aInput').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const b = $('#saveBtn'); b.setAttribute('aria-busy', 'true');
+  setTimeout(() => {
+    b.removeAttribute('aria-busy'); setDirty(false);
+    $('#aDisagree').hidden = true; $('#mDisagree').checked = false;
+    toast(mode() === 'banner'
+      ? 'Delivery options for banner <a href="#">Spring sale 468x60</a> have been updated'
+      : 'Delivery options for the delivery rule set <a href="#">' + esc(PAGES[mode()].title) + '</a> have been updated');
+  }, 700);
+});
+
+function toast(html) {
+  const t = document.createElement('div');
+  t.className = 'toast alert alert-success';
+  t.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z"/></svg><span>' + html + '</span><button class="x" aria-label="Dismiss">×</button>';
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 6000);
+}
+
+/* ---------- Pages ---------- */
+const SIDE = {
+  inventory: [['Advertisers'], ['Campaigns'], ['Banners'], null, ['Websites'], ['Zones'], ['Delivery Rule Sets'], null, ['User Access']],
+  prefs: [['User Preferences'], ['Account Preferences'], ['User Log'], ['Delivery Rule Set Management']],
+};
+const PAGES = {
+  banner: { side: 'inventory', current: 'Banners', icon: 'banner', title: 'Spring sale 468x60', id: 12,
+    crumbs: '<a href="advertisers.html">Advertiser: Acme Outdoor Gear</a> › <a href="#">Campaign: Spring 2027</a>',
+    tabs: ['Banner Properties', 'Delivery Options', 'Linked Zones', 'Advanced'] },
+  channel: { side: 'inventory', current: 'Delivery Rule Sets', icon: 'rules', title: 'Sports pages', id: 4,
+    crumbs: '<a href="#">Website: example-news.com</a>',
+    tabs: ['Delivery Rule Set Properties', 'Delivery Options'] },
+  global: { side: 'prefs', current: 'Delivery Rule Set Management', icon: 'rules', title: 'Weekend traffic', id: 7,
+    crumbs: '', tabs: ['Delivery Rule Set Properties', 'Delivery Options'] },
+};
+const mode = () => $('#mMode').value;
+
+function applyState(resetRules) {
+  const m = mode(), p = PAGES[m], isBanner = m === 'banner';
+  $('#sideLbl').textContent = p.side === 'prefs' ? 'Preferences' : 'Inventory';
+  $('#sideNav').innerHTML = SIDE[p.side].map(it => it ? `<a href="#"${it[0] === p.current ? ' aria-current="page"' : ''}>${it[0]}</a>` : '<div class="sep"></div>').join('');
+  $('#tabInventory').toggleAttribute('aria-current', p.side !== 'prefs');
+  $('#tabPrefs').toggleAttribute('aria-current', p.side === 'prefs');
+  if (p.side === 'prefs') $('#tabPrefs').setAttribute('aria-current', 'page'); else $('#tabInventory').setAttribute('aria-current', 'page');
+  $('#crumbs').innerHTML = p.crumbs; $('#crumbs').hidden = !p.crumbs;
+  $('#entIco').innerHTML = ICON[p.icon];
+  $('#titleText').innerHTML = '<bdi>' + esc(p.title) + '</bdi>';
+  $('#titleId').textContent = '[' + p.id + ']';
+  $('#sectionTabs').innerHTML = p.tabs.map(t => `<a href="#"${t === 'Delivery Options' ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  $('#shortcutsDd').hidden = !isBanner;
+  $('#moveTool').hidden = !isBanner;
+  $('#pageExtra').hidden = !isBanner;
+  $('#capping').hidden = !isBanner || $('#mCookies').checked;
+  $('#campaignCap').hidden = !$('#mCampCap').checked;
+  $('#emptyText').textContent = isBanner
+    ? 'This banner can be delivered everywhere it is linked. Use “Add delivery rule” to restrict it.'
+    : 'Use “Add delivery rule” to define when this rule set matches.';
+  document.title = (isBanner ? 'Banner' : 'Delivery Rule Set') + ' · Delivery Options · Revive Adserver (mockup)';
+
+  if (resetRules) {
+    const src = SAMPLES[isBanner ? 'banner' : 'channel'].filter(r => allowed(r.type));
+    rules = structuredClone($('#mRules').value === 'none' ? [] : $('#mRules').value === 'one' ? src.slice(0, 1) : src);
+    if (rules[0]) delete rules[0].logical;
+    setDirty(false);
+  }
+  invalid.clear();
+  if ($('#mInput').checked) {
+    let i = rules.findIndex(r => r.type === 'Site:Variable');
+    if (i < 0) { rules.push({ type: 'Site:Variable', op: '==', data: [], logical: 'and' }); i = rules.length - 1; }
+    rules[i].data = ['section|area', 'sports'];
+    invalid.add(i);
+  }
+  $('#aDisagree').hidden = !$('#mDisagree').checked;
+  $('#aDbError').hidden = !$('#mDb').checked;
+  fillTypes(); render();
+}
+['#mMode', '#mRules', '#mGeo'].forEach(s => $(s).addEventListener('change', () => applyState(true)));
+['#mInput', '#mDisagree', '#mDb', '#mCookies', '#mCampCap'].forEach(s => $(s).addEventListener('change', () => applyState(false)));
+$('#mRtl').addEventListener('change', e => document.documentElement.dir = e.target.checked ? 'rtl' : 'ltr');
+$('#mNotes').addEventListener('change', e => document.body.classList.toggle('show-notes', e.target.checked));
+
+/* ---------- Dropdowns, drawer, toasts ---------- */
+document.addEventListener('click', e => {
+  const dd = e.target.closest('.dd');
+  $$('.dd').forEach(d => { if (d !== dd) { d.classList.remove('open'); d.querySelector('.dd-trigger').setAttribute('aria-expanded', 'false'); } });
+  if (e.target.closest('.dd-trigger')) {
+    dd.classList.toggle('open');
+    dd.querySelector('.dd-trigger').setAttribute('aria-expanded', dd.classList.contains('open'));
+  }
+  if (e.target.closest('#menuBtn')) document.body.classList.toggle('nav-open');
+  if (e.target.closest('.toast .x')) e.target.closest('.toast').remove();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $$('.dd.open').forEach(d => d.classList.remove('open')); document.body.classList.remove('nav-open'); }
+});
+applyState(true);
+</script>
+</body>
+</html>

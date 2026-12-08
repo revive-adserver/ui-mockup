@@ -1,6 +1,6 @@
-# UI modernisation mockups: login and advertisers index
+# UI modernisation mockups
 
-Open `login.html`, `advertisers.html`, `stats.html` or `history.html` in a browser; they're self-contained. In the login mockup, `admin` / `admin` takes you to the advertisers page, and any other credentials show the error state. The yellow panel at the bottom right is not part of the design. Use it to switch between states (errors, empty list, 243 advertisers with a pager, the `$canDelete` permission, the entity-ID preference, RTL). Its "Show annotations" option shows numbered notes that map each part of the design to the template variable, language string or PHP file it comes from.
+Open `index.html` for the list, or any of `login.html`, `advertisers.html`, `advertiser-edit.html`, `delivery-rules.html`, `stats.html` and `history.html` in a browser; they're self-contained. In the login mockup, `admin` / `admin` takes you to the advertisers page, and any other credentials show the error state. The yellow panel at the bottom right is not part of the design. Use it to switch between states (errors, empty list, 243 advertisers with a pager, the `$canDelete` permission, the entity-ID preference, RTL). Its "Show annotations" option shows numbered notes that map each part of the design to the template variable, language string or PHP file it comes from.
 
 ## Statistics mockup (`stats.html`)
 
@@ -47,6 +47,28 @@ What changes is presentation:
   - The dashed line is the existing Average row.
   - Hovering a bar shows every column for that period and highlights the matching table row.
   - Clicking a day opens its hourly breakdown, just like the date link in the table.
+
+## Delivery rules mockup (`delivery-rules.html`)
+
+This is a banner's Delivery Options tab (`banner-acl.php`) and the rule set editor (`channel-acl.php`), both built on `MAX_displayAcls()`. The panel switches between the banner page, a website rule set and a global rule set (under Preferences).
+
+It keeps:
+
+- the "Add delivery rule" select (`type`, accesskey N, `action[new]`), offering only what each plugin's `isAllowed($page)` allows: no Time rules and no "Site - Delivery Rule Set" in rule sets, Geo rules only with geotargeting
+- per rule: the AND/OR select (`acl[n][logical]`, none on the first rule), the comparison select, the plugin's value field, and Up / Down / Delete (`action[up|down|del][n]`)
+- "Remove all delivery rules" (`action[clear]`)
+- the four existing messages: unsaved changes, cached rules disagree, database error and truncation, and the input errors from `OX_AclCheckInputsFields()`
+- delivery capping per visitor on the banner page (`cap`, `session_capping`, `time[...]`, "-" for none), only when cookies are enabled, plus the campaign's capping when it has any
+
+What changes is presentation:
+
+- **One card per rule** instead of zebra table rows, with the AND/OR select as a pill on a dashed line between two rules, where it applies.
+- **Value fields:** day and hour chips with Weekdays / Weekend / All / Clear shortcuts, checkbox grids with a selected count for countries, languages and rule sets, and name/value fields for Site - Variable.
+- **Grouped rule types:** the select groups the existing "Group - Name" labels with `<optgroup>`.
+- **Campaign capping** becomes a read-only side box instead of a second column.
+- **Save Changes** uses the sticky action bar of the edit forms, with an "Unsaved changes" marker.
+
+Two parts need more than a new template: plugins render their own HTML today, so they would need Twig versions (others keep their HTML inside the card), and showing an error on the rule itself needs `OX_AclCheckInputsFields()` to return errors per rule instead of a flat list. The mockup changes rules in place; the real page can keep posting back for each action.
 
 ## Ground rule: nothing invented
 

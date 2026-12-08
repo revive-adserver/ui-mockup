@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertiser · Revive Adserver (mockup)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .note { inset-inline-start: -28px; }
+
+  /* Page head: title with entity icon, page tools */
+  .page-head h1 .ent-ico { width: 32px; height: 32px; }
+  .page-head h1 .eid { font-size: 13px; }
+  .page-tools { display: flex; align-items: center; gap: 8px; }
+  .page-tools .dd-trigger.btn { height: 34px; padding: 0 12px; gap: 6px; border-color: var(--border-strong); background: var(--surface); }
+  .page-tools .dd-trigger.btn .chev { width: 14px; height: 14px; color: var(--text-3); }
+  .page-tools .icon-btn { width: 34px; height: 34px; }
+  .dd-panel a.danger, .dd-panel a.danger svg { color: var(--danger); }
+
+  /* Section tabs ($aSectionNav) */
+  .section-tabs { display: flex; gap: 4px; box-shadow: inset 0 -1px 0 var(--border); overflow-x: auto; scrollbar-width: none; margin: 0 0 20px; }
+  .section-tabs::-webkit-scrollbar { display: none; }
+  .section-tabs a { padding: 10px 12px; color: var(--text-2); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+  .section-tabs a:hover { color: var(--text); }
+  .section-tabs a[aria-current="page"] { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* QuickForm rendering: header → card, element → row */
+  #errors_clientform { max-width: 860px; }
+  .qf { max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+  .form-section { padding: 18px 20px 6px; }
+  .form-section h2 { margin: 0 0 14px; font-size: 15px; font-weight: 650; }
+  .form-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 6px 20px; align-items: start; padding: 0 0 14px; }
+  .form-row > label { padding-top: 8px; font-weight: 500; color: var(--text); }
+  .form-row.no-label { grid-template-columns: 1fr; padding-inline-start: 240px; }
+  .form-field { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .form-field .input { width: 100%; max-width: 440px; }
+  .form-field textarea.input { height: auto; min-height: 96px; padding: 8px 10px; resize: vertical; max-width: 560px; }
+  .form-field .input.size-x-small { max-width: 90px; }
+  .form-field .input.size-small { max-width: 160px; }
+  .form-field .input.size-medium { max-width: 280px; }
+  .req { color: var(--danger); margin-inline-start: 2px; }
+  .check { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; cursor: pointer; line-height: 1.45; }
+  .check input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--primary); flex: none; }
+  .input[aria-invalid] { border-color: var(--danger); }
+  .input[aria-invalid]:focus { box-shadow: 0 0 0 3px rgba(178, 34, 24, .18); }
+  label.error { color: var(--danger); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  label.error::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .input.frozen, .input[readonly] { background: var(--surface-2); color: var(--text-2); border-style: dashed; }
+
+  /* QuickForm 'controls' → sticky action bar */
+  .form-actions { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+    padding: 12px 20px; margin-top: 4px; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 -2px 10px rgba(16,24,40,.06); }
+  .form-actions .legend { margin-inline-end: auto; font-size: 12px; color: var(--text-3); }
+  .form-actions .btn { min-width: 140px; justify-content: center; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  [aria-busy="true"] .spinner { display: inline-block; }
+  [aria-busy="true"] { pointer-events: none; opacity: .85; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 760px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row > label { padding-top: 0; }
+    .form-row.no-label { padding-inline-start: 0; }
+    .page-head { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== HEADER (layout/main.html) =================== -->
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="logo" href="#"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ4AAAAgCAMAAADUvmZlAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAYBQTFRFT3ejL1iNo9ewAEKDb8h8q77Tc5i4AjV1mMmtiKK7s8fa8fHxT4OwhMeWJJdGAEuMM2SY7vL2rsLW/f7+WL9ni6fE+Pj4O3Wn5+zyAD5+9vj6GViSlrHMa7OHseG4R7daO6RXnrvTS6dnbJa74PLkFkN+ZY20AVGSxurLgpm5kqvDHUyF1u/a2OHrzNzpYIKq1eHp+fr8yuTTVatxxdPhcbyGADl55fTo8/X4+v36M6xJObVKws/eeqLEgMST0N7qZb134OXtXLhwT7ZjLKJIv+XG3e/idJ3BfKbIlNaevc7fCjRzDEOAOG2g+/z9Cjt5JWqi2/HeCk6Ny9fkFT57BD9+5OTkz8/P6+vrycnJtLS0p6enx8jKoKCgAE+QwsLCra2t3d3d1tbWdKHFu7u7BDBxBC5v3+nx7fjv4ujvAEaHB0eGE1+b9Pv1Dzh1GIlDeJCzepmsut/EvNPQUK9qhb6egc2Nf6nKx9jmx9noytrnY6+AfL+SOJpcmZmZ////Warx+AAABUtJREFUeNrsmPlX20YQx22EEWBAgEFYMuEGcxacgjhMwh0gHEloorPyBWpBTdP0PoDdf72zu7IxtvzIDzXlmvfklXZGvDcff2dmcQA/WZEFnhD44zj9wjcmTx8Fjt3FL3rhtGPoUeDo2L0xOAJXbbLnMeA4TSZv5DE6it8tbfxRgdW7h4RjNNl74/c+mVzd2lxt9nfWFL397b3HsZXs6O24qW8sDVzM1T/39fUUi+v+4xhaWu9pvin6Zd/Pnz6t+Wojmax9MDjm4Wpu+A5sLzi2ULGTzv/yfNhxlv3KaHNjqePB4Ojp3dh4OeYwCyYqxP640Xce5PkzP3G0zG2uV8Shq+GS56J7TdP0u1YstUu/DQQcfjj4huf59krBi0PzC8tnvrXy9UBLjTeKy3HY6OTas4kKMCxEzBTvFo75vpaLCZ4fx1H4bKBbiejaWhTSi8gylUuCrFPt7cv4UJYPyY4syxEvcKb+p2fN66u1NX44cshCYV8cYdvOwaeBzDvWSueb6xVFmcV4WlHGSI6f90jhTJzhKJQPbCy8d5wx4p3GUFWEWAj80ULgr+eXA5urvuow7SzSfHEYKEfXE6TfMRxz44ryQca4VVE6MT4MQNEMwzWN25y9CQhocJz3bTgoSZ143HE+w07QcQJFgc8GWvrm/XpHGKWxbXkPWdIpCjhMxLqIhyvL2ogIrUbXcswl0r5zzROuOo7J3r46SWpNTI1IkgQaaeD5NyEc4vkgliFdEMcwKaIF6g0RSriR55UpL7AdAmvOL4Z8W6kBORsoS1tFhnSKdJE60kVNlfYR2FCRZiBkM8UYsJR41GrjWNzaneuSPAtEsLyvKOMYdytKK45AER3iTkWZkPFrjuNkvKwoASqjaZzYp2Iigb+fv/KfLBYoQ2d5Z5Am4qyNrnoHsgyV9VHRzqhY1JABSVu2oWbhjr1d6hGrXyw4csRR+2EQGuc3QKUxNPKBlAaekKSoDB/dGHdyXCvGM5J0gBslaT9KA9tpYN3lZd8rPxwsLQuJpKfSmlALOHA4Tb73DEACGdAiSCNRZQKgBabDK2WeW8AxBSgOYhxXRx5CBaUAm1ZJmhmXpCBMkybXHcG4DcqK7NYVB8r1A3M1iz44WJs0CAkvLxBJkV/VTKgMHVsZlZiGsiobNKRM6CtlnlvA0e+6R5Fu142RqdpNddI68pp4mjhuFjiF4Dbmuv0gJJeLzXLcUVtJoO8xLAynCrAMsq4miomuh4tp8KK8aSoTkU5kZcGJpcxzCzgGBaELtx0JQj/B4bp1hZBt1x103QOYoVFBEFYoldi063aywEGfv1qEQ0MZgsO0QOalOHQzl+8vSLeZBlQ1nE86YwESiCj3VB9HlyBsgxIIFJCKIJD08Qr5/6VbEGKCQL7/RkE4itBYwBaTiwJn2irhoE2DnsXSgEb39jxVFE6rJtJNyxusYj5pCDds4izzVB1HJJ5KweG8MZVKfYXxXyCDrhfbXcL3DAKDhF+kUnQdITtERfiffOBKBRxqfpSKyBZ1lr6Grs4dTB46FEuO3Z+gggZEZFhpSrLUU3Uccjweh9wTH+NxUH+kK8WM4JhJMUagnXh8m6w7sPGWntMLgZVwpNmBg97l4DKzqgFHivxRw0bpnKoaNonKIENV03Scekmf2GyQlHuqjuP4eIes7bCC+uWdt/H4x6b+Q+Y6plLAfx4fUyx/H3s3wM8LTPjjEJF1NXAzZFDAFNHMkkGLTnTWUMEMfJV01nu73FP9n47/S6v8e4eolh4c9KudcufNnvuN4778OPiE4wnHE44nHP87jntr/wowAFxacBbn8684AAAAAElFTkSuQmCC" alt="Revive Adserver"></a>
+
+  <!-- $aMainTabNav for a Manager account -->
+  <nav class="tabs" aria-label="Main">
+    <a href="#">Home</a>
+    <a href="stats.html">Statistics</a>
+    <a href="#" aria-current="page">Inventory</a>
+    <a href="#">Preferences</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <!-- $displaySearch → admin-search.php -->
+  <form class="search" role="search" onsubmit="event.preventDefault()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input class="input" type="search" name="keyword" placeholder="Search inventory" aria-label="Search advertisers, campaigns, banners, websites and zones" accesskey="s">
+    <span class="kbd">/</span>
+  </form>
+
+  <!-- Account switcher ($strWorkingAs / account-switch-search.html) -->
+  <div class="dd" id="acctDd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false">
+      <span class="acct-label"><small>Working as</small><b>Default manager</b></span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu" style="width:300px">
+      <div class="lbl">Switch to</div>
+      <input class="input" type="search" placeholder="Search accounts…" aria-label="Search accounts">
+      <div class="lbl">Recently used</div>
+      <a href="#" aria-current="true">Default manager <span class="acct-type">Manager</span></a>
+      <a href="#">Administrator account <span class="acct-type">Admin</span></a>
+      <a href="#">Northwind Media <span class="acct-type">Manager</span></a>
+      <a href="#">Contoso Advertising <span class="acct-type">Advertiser</span></a>
+      <a href="#">example-news.com <span class="acct-type">Website</span></a>
+    </div>
+  </div>
+
+  <!-- $infoUser / Help / Support / Logout -->
+  <div class="dd" id="userDd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false" aria-label="User menu for admin">
+      <span class="avatar">A</span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu">
+      <div class="lbl">Signed in as <b style="text-transform:none;color:var(--text)">admin</b></div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>User Preferences</a>
+      <a href="#" target="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Help</a>
+      <hr>
+      <a href="login.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Logout</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- =================== SIDEBAR (layout/sidebar.html, $aLeftMenuNav) =================== -->
+  <aside class="sidebar" aria-label="Inventory">
+    <div class="mobile-only" style="margin-bottom:12px">
+      <div class="lbl">Main</div>
+      <nav><a href="#">Home</a><a href="stats.html">Statistics</a><a href="#" aria-current="page">Inventory</a><a href="#">Preferences</a></nav>
+      <div class="sep" style="height:1px;background:var(--border);margin:10px 6px"></div>
+    </div>
+    <div class="lbl">Inventory</div>
+    <nav>
+      <a href="#" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg>Advertisers</a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3v-4"/></svg>Campaigns</a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Banners</a>
+      <div class="sep"></div>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Websites</a>
+      <div class="sep"></div>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>Direct Selection</a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .6 3.5 2.4 3.5 5.5"/></svg>User Access</a>
+    </nav>
+  </aside>
+
+  <!-- =================== CONTENT =================== -->
+  <main class="content" id="main">
+    <div class="content-inner">
+
+      <!-- Page head: header model (breadcrumb + title) and the page tools ($oUI->aTools / shortcuts) -->
+      <span class="note" style="top:8px" title="1">1</span>
+      <div class="page-head">
+        <div style="flex:1;min-width:0">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="advertisers.html">Advertisers</a></nav>
+          <h1 id="pageTitle"><span class="ent-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+            <span id="titleText"><bdi>Acme Outdoor Gear</bdi></span> <span class="eid" id="titleId">[3]</span></h1>
+        </div>
+        <div class="page-tools" id="pageTools">
+          <div class="dd">
+            <button class="btn dd-trigger" aria-haspopup="true" aria-expanded="false">Shortcuts
+              <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg></button>
+            <div class="dd-panel" role="menu">
+              <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3v-4"/></svg>Advertiser's Campaigns</a>
+              <a href="stats.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Advertiser Statistics</a>
+            </div>
+          </div>
+          <div class="dd">
+            <button class="btn dd-trigger" aria-haspopup="true" aria-expanded="false">Actions
+              <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg></button>
+            <div class="dd-panel" role="menu">
+              <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add new campaign</a>
+              <hr>
+              <a href="#" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</a>
+            </div>
+          </div>
+          <a class="icon-btn" href="#" title="Help" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></a>
+        </div>
+      </div>
+
+      <!-- Section tabs ($aSectionNav): only when editing an existing advertiser -->
+      <span class="note" style="top:74px" title="2">2</span>
+      <nav class="section-tabs" id="sectionTabs" aria-label="Advertiser">
+        <a href="#" aria-current="page">Advertiser Properties</a>
+        <a href="#">Trackers</a>
+        <a href="#">User Access</a>
+      </nav>
+
+      <!-- Error summary: the existing #errors_{form.id} container (strFormContainsErrors),
+           shown by the server on failed validation and toggled by jquery.validate on the client -->
+      <span class="note" style="top:128px" title="3">3</span>
+      <div class="alert alert-error" role="alert" id="errors_clientform" hidden style="margin-bottom:16px">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+        <span>Form contains errors, please correct the marked fields below.</span>
+      </div>
+
+      <form class="qf" id="clientform" name="clientform" method="post" action="#" novalidate>
+        <!-- {$form.hidden}: clientid, reportlastdate, reportprevious, submit tracking … -->
+
+        <!-- QuickForm header 'header_basic' → one card per section -->
+        <span class="note" style="top:180px" title="4">4</span>
+        <section class="form-section card" aria-labelledby="h_basic">
+          <h2 id="h_basic">Basic information</h2>
+          <div class="form-row">
+            <label for="clientname">Name <span class="req" aria-hidden="true">*</span></label>
+            <div class="form-field">
+              <input class="input" type="text" id="clientname" name="clientname" value="Acme Outdoor Gear" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="contact">Contact <span class="req" aria-hidden="true">*</span></label>
+            <div class="form-field">
+              <input class="input" type="text" id="contact" name="contact" value="Jane Doe" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+            <div class="form-field">
+              <input class="input" type="email" id="email" name="email" value="jane.doe@example.test" required>
+            </div>
+          </div>
+        </section>
+
+        <span class="note" style="top:470px" title="5">5</span>
+        <section class="form-section card" aria-labelledby="h_report">
+          <h2 id="h_report">Advertiser report</h2>
+          <div class="form-row no-label">
+            <div class="form-field">
+              <label class="check"><input type="checkbox" name="reportdeactivate" checked> Email when a campaign is automatically activated/deactivated</label>
+              <label class="check"><input type="checkbox" name="report" id="report" checked> Email campaign delivery reports</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="reportinterval">Number of days between campaign delivery reports</label>
+            <div class="form-field">
+              <input class="input size-x-small" type="text" inputmode="numeric" id="reportinterval" name="reportinterval" value="7">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section card" aria-labelledby="h_misc">
+          <h2 id="h_misc">Miscellaneous</h2>
+          <div class="form-row no-label">
+            <div class="form-field">
+              <label class="check"><input type="checkbox" name="advertiser_limitation"> Display only one banner from this advertiser on a web page</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="comments">Comments</label>
+            <div class="form-field">
+              <textarea class="input" id="comments" name="comments" rows="4"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- QuickForm 'controls' element → sticky action bar -->
+        <span class="note" style="bottom:12px;top:auto" title="6">6</span>
+        <div class="form-actions">
+          <span class="legend"><span class="req">*</span> denotes required field</span>
+          <button type="submit" class="btn btn-primary" name="submit" id="saveBtn"><span class="spinner" aria-hidden="true"></span>Save Changes</button>
+        </div>
+      </form>
+
+      <div class="notes-list" style="margin-inline:0">
+        <h3>Annotations — mapping to the current implementation</h3>
+        <ol>
+          <li><b>Page head.</b> Title and breadcrumb from <code>buildAdvertiserHeaderModel()</code> (header model with the entity name; <code>[ID]</code> only with the <i>ui_show_entity_id</i> preference). The legacy "Shortcuts" and "Actions" tool menus (<code>addAdvertiserPageToolsAndShortcuts()</code>) keep their names and entries: <i>Advertiser's Campaigns</i>, <i>Advertiser Statistics</i>; <i>Add new campaign</i>, <i>Delete</i> (with the session token and <code>returnurl</code>). Help is the existing help link.</li>
+          <li><b>Section tabs.</b> Same <code>$aSectionNav</code> entries as today: Advertiser Properties, Trackers, User Access. Not shown for "Add new advertiser" (page id <code>advertiser-edit_new</code>): its only tab would repeat the title.</li>
+          <li><b>Error summary.</b> Kept as the <code>#errors_clientform</code> container with <code>strFormContainsErrors</code>, because <code>ox.form.js</code> uses it as the jquery.validate <code>errorContainer</code>. Server-side and client-side errors look the same.</li>
+          <li><b>Sections.</b> Each QuickForm <code>header</code> element becomes a card; fields keep a label column on wide screens (like the legacy 170px column) and stack on narrow ones. Required marks come from the form rules (<code>*</code>); size hints like <code>class="x-small"</code> on <i>reportinterval</i> become field widths. Field errors are a <code>label.error</code> right after the input, which is where jquery.validate puts its own.</li>
+          <li><b>Checkboxes.</b> <code>advcheckbox</code> elements have no label in the left column today; here they are a checkbox list with the text as the label. A frozen element (e.g. <i>Name</i> for an advertiser account) is read-only rather than disabled, so its value is still readable and copyable.</li>
+          <li><b>Controls.</b> The QuickForm <code>controls</code> element with the submit button becomes a bar that sticks to the bottom of the window while the form is long, with the existing <code>strRequiredFieldLegend</code>. No "Cancel" or "unsaved changes" — not in Revive today.</li>
+        </ol>
+        <p style="margin:10px 0 0"><b>Same form contract:</b> field names, values, hidden fields and validation rules are untouched — only the renderer changes. Custom elements (<code>form/custom-*.html</code>) and plugin elements keep their Smarty templates through the driver.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label>Page</label>
+  <select id="mMode">
+    <option value="edit">Edit advertiser</option>
+    <option value="new">Add new advertiser</option>
+  </select>
+  <label><input type="checkbox" id="mErrors"> Server validation errors</label>
+  <label><input type="checkbox" id="mFrozen"> Advertiser account (Name frozen)</label>
+  <label><input type="checkbox" id="mIds" checked> Show entity IDs (preference)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Submit with empty or invalid fields to see client-side validation.</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- Validation (mirrors the form rules in advertiser-edit.php) ---------- */
+const RULES = {
+  clientname: [v => v.trim() !== '' || 'Name is required'],
+  contact: [v => v.trim() !== '' || 'Contact is required'],
+  email: [v => v.trim() !== '' || 'Email is required', v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || 'Please enter a valid email'],
+  reportinterval: [v => v === '' || /^\d+$/.test(v) || 'Please enter a number (only digits allowed)', v => v === '' || +v >= 1 || 'Must be greater than 0'],
+};
+function setError(name, msg) {
+  const input = document.getElementById(name);
+  let label = input.parentNode.querySelector(`label.error[for="${name}"]`);
+  input.toggleAttribute('aria-invalid', !!msg);
+  if (msg) {
+    if (!label) { label = document.createElement('label'); label.className = 'error'; label.htmlFor = name; input.insertAdjacentElement('afterend', label); }
+    label.textContent = msg;
+    input.setAttribute('aria-describedby', name + '-error'); label.id = name + '-error';
+  } else if (label) { label.remove(); input.removeAttribute('aria-describedby'); }
+}
+function validate(name) {
+  const input = document.getElementById(name);
+  if (input.readOnly) { setError(name, null); return true; }
+  for (const rule of RULES[name]) { const r = rule(input.value); if (r !== true) { setError(name, r); return false; } }
+  setError(name, null); return true;
+}
+function summary() { $('#errors_clientform').hidden = !$$('.qf [aria-invalid]').length; }
+
+$('#clientform').addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = Object.keys(RULES).map(validate).every(Boolean);
+  summary();
+  if (!ok) { $('.qf [aria-invalid]').focus(); return; }
+  const b = $('#saveBtn'); b.setAttribute('aria-busy', 'true');
+  setTimeout(() => {
+    b.removeAttribute('aria-busy');
+    toast(mode() === 'new'
+      ? 'Advertiser <a href="#">' + esc($('#clientname').value) + '</a> has been added, <a href="#">add a campaign</a>'
+      : 'Advertiser <a href="#">' + esc($('#clientname').value) + '</a> has been updated');
+  }, 700);
+});
+Object.keys(RULES).forEach(n => document.getElementById(n).addEventListener('input', () => {
+  if (document.getElementById(n).hasAttribute('aria-invalid')) { validate(n); summary(); }
+}));
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(html) {
+  const t = document.createElement('div');
+  t.className = 'toast alert alert-success';
+  t.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg><span>' + html + '</span><button class="x" aria-label="Close">×</button>';
+  $('#toasts').appendChild(t);
+}
+
+/* ---------- Mockup states ---------- */
+const mode = () => $('#mMode').value;
+function applyState() {
+  const isNew = mode() === 'new';
+  $('#sectionTabs').hidden = isNew;
+  $('#pageTools').hidden = isNew;
+  $('#titleText').innerHTML = isNew ? 'Add new advertiser' : '<bdi>Acme Outdoor Gear</bdi>';
+  $('#titleId').hidden = isNew || !$('#mIds').checked;
+  document.title = (isNew ? 'Add new advertiser' : 'Advertiser') + ' · Revive Adserver (mockup)';
+  if (isNew) { ['clientname', 'contact', 'email', 'comments'].forEach(n => document.getElementById(n).value = ''); $('#reportinterval').value = '7'; }
+  else { $('#clientname').value = 'Acme Outdoor Gear'; $('#contact').value = 'Jane Doe'; }
+
+  const frozen = $('#mFrozen').checked && !isNew;
+  $('#clientname').readOnly = frozen;
+  $('#clientname').classList.toggle('frozen', frozen);
+  $('#clientname').closest('.form-row').querySelector('.req').hidden = frozen;
+
+  if ($('#mErrors').checked) {
+    $('#contact').value = ''; $('#email').value = 'jane.doe@example';
+    setError('contact', 'Contact is required'); setError('email', 'Please enter a valid email');
+  } else {
+    Object.keys(RULES).forEach(n => setError(n, null));
+    if (!isNew) { $('#contact').value = 'Jane Doe'; $('#email').value = 'jane.doe@example.test'; }
+  }
+  summary();
+}
+['#mMode', '#mErrors', '#mFrozen', '#mIds'].forEach(s => $(s).addEventListener('change', applyState));
+$('#mRtl').addEventListener('change', e => document.documentElement.dir = e.target.checked ? 'rtl' : 'ltr');
+$('#mNotes').addEventListener('change', e => document.body.classList.toggle('show-notes', e.target.checked));
+
+/* ---------- Dropdowns, drawer, toasts ---------- */
+document.addEventListener('click', e => {
+  const dd = e.target.closest('.dd');
+  $$('.dd').forEach(d => { if (d !== dd) { d.classList.remove('open'); d.querySelector('.dd-trigger').setAttribute('aria-expanded', 'false'); } });
+  if (e.target.closest('.dd-trigger')) {
+    dd.classList.toggle('open');
+    dd.querySelector('.dd-trigger').setAttribute('aria-expanded', dd.classList.contains('open'));
+  }
+  if (e.target.closest('#menuBtn')) document.body.classList.toggle('nav-open');
+  if (e.target.closest('.toast .x')) e.target.closest('.toast').remove();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $$('.dd.open').forEach(d => d.classList.remove('open')); document.body.classList.remove('nav-open'); }
+});
+applyState();
+</script>
+</body>
+</html>
