@@ -1,0 +1,85 @@
+/*
+ * Revive Adserver UI mockups: Tabler 1.8 (Bootstrap 5.3).
+ * Only what Tabler doesn't provide. Custom rules use Tabler's / Bootstrap's CSS variables
+ * (--tblr-primary, --tblr-border-color, --tblr-bg-surface …) so they follow the light and dark modes.
+ */
+
+/* ---------- 1. Shell ---------- */
+[hidden] { display: none !important; }
+[data-bs-theme="dark"] img[src$="logo.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); mix-blend-mode: screen; }
+.navbar-vertical .subheader { font-size: .6875rem; }
+.app-toasts { z-index: 1090; }
+@media (min-width: 992px) { .app-toasts { inset-inline-start: 15rem !important; } }
+
+/* Sticky Save Changes bar under long forms */
+.form-actions { position: sticky; bottom: 0; z-index: 5; backdrop-filter: blur(6px); background: color-mix(in srgb, var(--tblr-bg-surface) 92%, transparent); box-shadow: 0 -2px 10px rgb(16 24 40 / .06); }
+
+/* ---------- 2. Page pieces Tabler has no component for ---------- */
+/* Delivery rules: AND/OR joiner between rule cards. Fixed pill width so the dashed line runs through its middle */
+.joiner { --pill: 64px; --start: 28px; position: relative; display: flex; align-items: center; height: 62px; padding-inline-start: var(--start); list-style: none; }
+.joiner::before { content: ""; position: absolute; inset-inline-start: calc(var(--start) + var(--pill) / 2 - 1px); top: 0; bottom: 0; border-inline-start: 2px dashed var(--tblr-border-color); }
+.joiner select {
+  position: relative; width: var(--pill); height: 28px; font-weight: 700; font-size: 12px; line-height: 26px; letter-spacing: .04em;
+  padding: 0 22px 0 12px; border-radius: 999px; border: 1px solid; appearance: none; cursor: pointer;
+  background: no-repeat right 7px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238592a0'%3E%3Cpath d='M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z'/%3E%3C/svg%3E");
+}
+[dir="rtl"] .joiner select { padding: 0 12px 0 22px; background-position: left 7px center; }
+.joiner select:focus-visible { outline: none; box-shadow: 0 0 0 .25rem rgba(var(--tblr-primary-rgb), .25); }
+.joiner select.and { color: var(--tblr-primary); border-color: color-mix(in srgb, var(--tblr-primary) 40%, var(--tblr-bg-surface)); background-color: color-mix(in srgb, var(--tblr-primary) 10%, var(--tblr-bg-surface)); }
+.joiner select.or { color: var(--tblr-orange); border-color: color-mix(in srgb, var(--tblr-orange) 55%, var(--tblr-bg-surface)); background-color: color-mix(in srgb, var(--tblr-orange) 12%, var(--tblr-bg-surface)); }
+.joiner select option { color: var(--tblr-body-color); background: var(--tblr-bg-surface); }
+.rule-card.added { animation: rule-flash 1.2s ease-out; }
+@keyframes rule-flash { from { box-shadow: 0 0 0 4px rgba(var(--tblr-primary-rgb), .3); } }
+.hours-grid { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 640px; }
+.hours-grid .form-selectgroup-label { width: 100%; padding-inline: .25rem; font-size: .75rem; }
+@media (max-width: 767.98px) { .hours-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Statistics tree: rotating twisty; share bar under the Impressions number */
+.twisty svg { transition: transform .15s; }
+[dir="rtl"] .twisty svg { transform: scaleX(-1); }
+.twisty[aria-expanded="true"] svg { transform: rotate(90deg); }
+body.no-bars .share-bar { display: none; }
+
+/* History chart: SVG bars drawn by the page script, coloured from the theme */
+svg.chart { display: block; width: 100%; height: 260px; overflow: visible; }
+@media (max-width: 899.98px) { svg.chart { height: 200px; } }
+svg.chart .grid line { stroke: var(--tblr-border-color-translucent); }
+svg.chart .axis text { fill: var(--tblr-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg.chart .bar { fill: var(--tblr-primary); }
+svg.chart .bar.dim { fill: color-mix(in srgb, var(--tblr-primary) 35%, var(--tblr-bg-surface)); }
+svg.chart .bar.hot { fill: color-mix(in srgb, var(--tblr-primary) 75%, var(--tblr-body-color)); }
+svg.chart .avg { stroke: var(--tblr-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg.chart .hit { fill: transparent; cursor: pointer; }
+svg.chart .baseline { stroke: var(--tblr-border-color); }
+.chart-tip { position: absolute; pointer-events: none; z-index: 10; display: none; min-width: 170px; font-variant-numeric: tabular-nums; }
+.metric-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.metric-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; text-align: start; padding: .75rem 1rem .6rem; color: inherit; min-width: 0; }
+.metric-tabs button + button { border-inline-start: 1px solid var(--tblr-border-color); }
+.metric-tabs button:hover { background: var(--tblr-bg-surface-secondary); }
+.metric-tabs button[aria-selected="true"] { border-bottom-color: var(--tblr-primary); background: rgba(var(--tblr-primary-rgb), .06); }
+.metric-tabs button[aria-selected="true"] .subheader { color: var(--tblr-primary); }
+@media (max-width: 899.98px) { .metric-tabs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .metric-tabs button + button { border-inline-start: 0; } }
+.hist tr.hot td { background: rgba(var(--tblr-primary-rgb), .1) !important; }
+.hist .sel { background: rgba(var(--tblr-primary-rgb), .04); }
+
+/* ---------- 3. Mockup-only furniture ---------- */
+.page-body { padding-bottom: 8rem; } /* room for the mockup panel */
+.mock-panel {
+  position: fixed; inset-inline-end: 1rem; bottom: 1rem; z-index: 1080; width: 280px;
+  padding: .75rem .9rem; background: #fffbe6; border: 1px dashed #c9a400; border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(16 24 40 / .08); font-size: 12px; line-height: 1.5; color: #4a3b00;
+}
+.mock-panel h4 { margin: 0 0 .5rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: inherit; }
+.mock-panel label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+.mock-panel select { font: inherit; width: 100%; margin: 2px 0 6px; background: #fff; border: 1px solid #c9b56a; border-radius: 4px; color: #333; }
+.mock-panel .hint { margin-top: .5rem; color: #7a6500; }
+.mock-panel .flavour { margin-top: .5rem; padding-top: .5rem; border-top: 1px dashed #e0c95a; }
+.mock-panel a { color: #1f5f99; text-decoration: underline; }
+.note {
+  display: none; vertical-align: middle; width: 20px; height: 20px; border-radius: 50%; flex: none;
+  background: #c9a400; color: #fff; font: 700 11px/20px system-ui, sans-serif; text-align: center;
+  box-shadow: 0 0 0 3px #fffbe6; cursor: help; margin-inline-end: .35rem;
+}
+body.show-notes .note { display: inline-block; }
+.notes-list { display: none; }
+body.show-notes .notes-list { display: block; }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Revive Adserver · UI mockups (Tabler)</title>
+<link rel="stylesheet" href="vendor/tabler.min.css" id="tablerCss">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/tabler.min.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<div class="page">
+  <div class="container container-narrow py-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <img src="logo.png" alt="Revive Adserver" height="22">
+      <span data-theme-switch></span>
+    </div>
+    <h1 class="h1 mb-2">UI modernisation mockups <span class="badge bg-blue-lt align-middle ms-1">Tabler</span></h1>
+    <p class="text-secondary mb-4">The same six mockups, content, states and annotations as the <a href="../index.html">original set</a>, the <a href="../bulma/index.html">Bulma set</a> and the <a href="../tailwind/index.html">Tailwind + daisyUI set</a>, rebuilt with <a href="https://tabler.io/">Tabler</a> 1.8, an admin kit built on Bootstrap 5. Each page has a yellow panel to switch states, show annotations and jump to the other versions for comparison.</p>
+    <nav class="d-grid gap-3" aria-label="Mockups" id="list"></nav>
+    <p class="small text-secondary mt-4">How it is built, and what is Tabler and what is custom: <a href="README.md">README.md</a></p>
+    <hr class="my-4">
+    <article class="markdown" data-readme="FINDINGS.md" aria-label="Findings"></article>
+  </div>
+</div>
+<script src="../readme.js"></script>
+<script>
+const PAGES = [
+  ['login.html', 'lock', 'Login', 'Sign-in box with the real error messages, password reset view and custom-branding option. Try admin / admin.'],
+  ['advertisers.html', 'advertisers', 'Advertisers', 'Inventory list for a Manager: All/Active filter, sorting, bulk delete with a modal, pagination, empty state.'],
+  ['advertiser-edit.html', 'edit', 'Advertiser properties (edit form)', 'HTML_QuickForm page as Bootstrap horizontal form in cards: sections, required fields, server and client validation, frozen field, add-new variant.'],
+  ['delivery-rules.html', 'rules', 'Delivery rules', 'Banner Delivery Options and rule set editor: rule cards with AND/OR connectors, plugin value widgets, reorder, messages, capping per visitor.'],
+  ['stats.html', 'chart', 'Statistics: Advertisers & Campaigns', 'Default Statistics page: period selector, totals, Advertiser → Campaign → Banner tree, share bars.'],
+  ['history.html', 'history', 'Statistics: Advertiser history', 'Day, week, month, day-of-week and hourly views with a chart, totals and averages, and hourly drill-down.'],
+];
+$('#list').innerHTML = PAGES.map(([h, i, t, d]) => `<a class="card card-link card-link-pop text-reset" href="${h}"><div class="card-body d-flex gap-3 align-items-start">
+  <span class="avatar bg-blue-lt">${icon(i)}</span>
+  <div><div class="fw-bold mb-1">${esc(t)}</div><div class="small text-secondary">${esc(d)}</div></div></div></a>`).join('');
+</script>
+</body>
+</html>

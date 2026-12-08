@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Login · Revive Adserver (Tailwind mockup)</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body class="bg-base-200 min-h-screen">
+
+<main class="min-h-screen flex flex-col items-center justify-center gap-8 p-4 pb-40">
+  <div class="relative w-full max-w-sm">
+    <span class="note absolute -start-8 top-2" title="1">1</span>
+    <div class="card bg-base-100 shadow-md border border-base-300">
+      <div class="card-body p-8">
+
+        <div class="flex justify-center items-center h-8 mb-4" id="brand">
+          <!-- Default: product logo. Custom branding replaces this with $logoFileUrl or $applicationName -->
+          <img src="logo.png" alt="Revive Adserver" id="brandLogo" class="h-[22px]">
+          <span class="text-lg font-bold" id="brandName" hidden>Acme Ad Platform</span>
+        </div>
+
+        <!-- ============ LOGIN VIEW (login.html) ============ -->
+        <section id="viewLogin">
+          <h1 class="text-xl font-bold text-center">Welcome to <span class="appName">Revive Adserver</span></h1>
+          <p class="text-center text-sm text-base-content/60 mt-1 mb-5">Enter your username and password to log in</p>
+
+          <div role="alert" class="alert alert-error alert-soft mb-4 text-sm" id="loginError" hidden>
+            <span class="note" title="2">2</span><span id="loginErrorText">The username and/or password were not correct. Please try again.</span>
+          </div>
+
+          <form id="loginForm" method="post" action="index.php" novalidate class="flex flex-col gap-3">
+            <!-- unchanged: <input type="hidden" name="oa_cookiecheck" value="{$sessionID}"> -->
+            <fieldset class="fieldset p-0">
+              <label class="fieldset-legend pt-0" for="username">Username</label>
+              <input class="input w-full" type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            </fieldset>
+
+            <fieldset class="fieldset p-0">
+              <label class="fieldset-legend pt-0" for="password">Password</label>
+              <label class="input w-full" id="pwWrap">
+                <input class="grow" type="password" id="password" name="password" autocomplete="current-password" required>
+                <button type="button" class="btn btn-ghost btn-xs btn-square -me-2" id="pwToggle" aria-label="Show password" aria-pressed="false"></button>
+              </label>
+              <p class="label text-warning invisible" id="capsWarn" role="status">Caps Lock is on</p>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary w-full" id="loginBtn" name="login"><span class="note" title="3">3</span><span class="loading loading-spinner loading-sm" hidden></span>Login</button>
+          </form>
+
+          <div class="divider my-4"></div>
+          <p class="text-center text-sm"><a href="#" class="link link-primary" data-goto="recover">Request a password reset email</a></p>
+        </section>
+
+        <!-- ============ PASSWORD RESET VIEW (password-recovery.php) ============ -->
+        <section id="viewRecover" hidden>
+          <h1 class="text-xl font-bold text-center"><span class="note" title="4">4</span>Password reset</h1>
+          <p class="text-center text-sm text-base-content/60 mt-1 mb-5">Enter your email address below to receive a password reset email</p>
+
+          <div role="status" class="alert alert-success alert-soft mb-4 text-sm" id="recoverSent" hidden>
+            If the address is registered, a password reset email has been sent.
+          </div>
+
+          <form id="recoverForm" novalidate class="flex flex-col gap-3">
+            <fieldset class="fieldset p-0">
+              <label class="fieldset-legend pt-0" for="email">Email address</label>
+              <input class="input w-full" type="email" id="email" name="email" autocomplete="email" required>
+            </fieldset>
+            <button type="submit" class="btn btn-primary w-full">Proceed</button>
+          </form>
+
+          <div class="divider my-4"></div>
+          <p class="text-center text-sm"><a href="#" class="link link-primary" data-goto="login">&larr; Back to login</a></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes-list w-full max-w-3xl">
+    <div class="rounded-box border border-warning/50 bg-warning/10 p-4 text-sm">
+      <h3 class="font-semibold mb-2">Annotations — mapping to the current implementation</h3>
+      <ol class="list-decimal ps-5 space-y-1.5">
+        <li><b>Branding.</b> Honours the existing custom-branding options in <code>layout/branding.html</code>: <code>$logoFileUrl</code> (custom logo), <code>$applicationName</code> (text name, also used in "Welcome to …"), otherwise the product logo. Toggle "Custom branding" to preview.</li>
+        <li><b>Messages.</b> Single slot for <code>$message</code>, as today, as a daisyUI <code>alert alert-error alert-soft</code>. Real strings: <code>strUsernameOrPasswordWrong</code>, <code>strEnterBoth</code>, <code>strSessionIDNotMatch</code>. Rendered with <code>role="alert"</code> so screen readers announce it. Inline required-field check is client-side only and mirrors <code>strEnterBoth</code>; server stays authoritative.</li>
+        <li><b>Same form contract.</b> Same field names (<code>username</code>, <code>password</code>, <code>login</code>), same hidden <code>oa_cookiecheck</code>, same <code>autocomplete</code> hints — the auth backend does not change. Added: show-password toggle, Caps Lock hint, busy state (daisyUI <code>loading</code> spinner) to prevent double submit. Deliberately <i>not</i> added: "remember me", email login, SSO — none exist in Revive today.</li>
+        <li><b>Password reset.</b> Existing <code>password-recovery.php</code> flow (<code>strPwdRecEnterEmail</code>) restyled in the same card, so the two screens feel like one place. Shown here as a client-side switch only for the mockup; in reality it stays a separate page. The confirmation text should stay non-committal (doesn't reveal whether an email is registered) — worth checking what the current page prints.</li>
+      </ol>
+      <p class="mt-3">Also: responsive, RTL-safe (try the RTL toggle; Revive ships RTL languages via <code>$phpAds_TextDirection</code>), no external fonts/CDNs — the CSS is built locally by <code>build.sh</code>.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label for="mState">Message</label>
+  <select id="mState">
+    <option value="">None</option>
+    <option value="wrong">Wrong credentials (strUsernameOrPasswordWrong)</option>
+    <option value="both">Missing field (strEnterBoth)</option>
+    <option value="cookie">Session cookie (strSessionIDNotMatch)</option>
+  </select>
+  <label><input type="checkbox" id="mBrand"> Custom branding ($applicationName)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <div class="flex items-center justify-between my-1">Theme <span data-theme-switch></span></div>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Submit the form (try admin / admin) or click "Request a password reset" to see other states.</div>
+  <div class="flavour"><a href="../login.html">Original</a> · <a href="../bulma/login.html">Bulma</a> · <a href="../tabler/login.html">Tabler</a></div>
+</div>
+
+<script>
+const msgs = {
+  wrong: "The username and/or password were not correct. Please try again.",
+  both: "Please enter both your username and password",
+  cookie: "Session cookie error, please log in again"
+};
+const box = s => s === '#password' ? $('#pwWrap') : $(s);
+const invalid = (s, on) => { box(s).classList.toggle('input-error', on); on ? $(s).setAttribute('aria-invalid', 'true') : $(s).removeAttribute('aria-invalid'); };
+function showError(key) {
+  const el = $('#loginError');
+  if (!key) { el.hidden = true; ['#username', '#password'].forEach(s => invalid(s, false)); return; }
+  $('#loginErrorText').textContent = msgs[key];
+  el.hidden = false;
+  if (key === 'wrong') invalid('#password', true);
+}
+$('#mState').onchange = e => showError(e.target.value);
+
+const setPwIcon = show => $('#pwToggle').innerHTML = icon(show ? 'eyeOff' : 'eye');
+setPwIcon(false);
+$('#pwToggle').onclick = () => {
+  const p = $('#password'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  setPwIcon(show);
+  $('#pwToggle').setAttribute('aria-pressed', show);
+  $('#pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('#password').addEventListener('keyup', e => $('#capsWarn').classList.toggle('invisible', !(e.getModifierState && e.getModifierState('CapsLock'))));
+
+$('#loginForm').onsubmit = e => {
+  e.preventDefault();
+  const u = $('#username').value.trim(), p = $('#password').value;
+  if (!u || !p) {
+    showError('both');
+    invalid('#username', !u); invalid('#password', !p);
+    (!u ? $('#username') : $('#password')).focus();
+    return;
+  }
+  const b = $('#loginBtn'); b.disabled = true; $('.loading', b).hidden = false;
+  setTimeout(() => {
+    b.disabled = false; $('.loading', b).hidden = true;
+    if (u === 'admin' && p === 'admin') { location.href = 'advertisers.html'; return; }
+    showError('wrong'); $('#password').value = ''; $('#password').focus();
+  }, 700);
+};
+['#username', '#password'].forEach(s => $(s).addEventListener('input', () => invalid(s, false)));
+
+$$('[data-goto]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  const r = a.dataset.goto === 'recover';
+  $('#viewLogin').hidden = r; $('#viewRecover').hidden = !r;
+  $('#recoverSent').hidden = true;
+  (r ? $('#email') : $('#username')).focus();
+});
+$('#recoverForm').onsubmit = e => { e.preventDefault(); $('#recoverSent').hidden = false; };
+
+$('#mBrand').onchange = e => {
+  const on = e.target.checked;
+  $('#brandLogo').hidden = on; $('#brandName').hidden = !on;
+  $$('.appName').forEach(n => n.textContent = on ? 'Acme Ad Platform' : 'Revive Adserver');
+};
+
+$('#username').focus(); // replaces login_focus()
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertiser · Revive Adserver (Tabler mockup)</title>
+<link rel="stylesheet" href="vendor/tabler.min.css" id="tablerCss">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/tabler.min.js"></script>
+<script src="app.js"></script>
+</head>
+<body data-tab="inventory" data-side="advertisers">
+<div class="page">
+  <aside id="appSide"></aside>
+  <div class="page-wrapper">
+    <header id="appNav"></header>
+
+    <!-- Page head: header model (breadcrumb + title) and the page tools ($oUI->aTools / shortcuts) -->
+    <div class="page-header d-print-none">
+      <div class="container-xl">
+        <div class="row g-2 align-items-center">
+          <div class="col">
+            <ol class="breadcrumb breadcrumb-arrows mb-1" aria-label="Breadcrumb"><li class="breadcrumb-item"><a href="advertisers.html">Advertisers</a></li></ol>
+            <h2 class="page-title" id="pageTitle"><span class="note" title="1">1</span><span id="titleIco" class="text-secondary me-2"></span>
+              <span id="titleText"><bdi>Acme Outdoor Gear</bdi></span> <span class="small fw-normal text-secondary ms-2" id="titleId">[3]</span></h2>
+          </div>
+          <div class="col-auto ms-auto d-flex gap-2" id="pageTools">
+            <div class="dropdown">
+              <button class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Shortcuts</button>
+              <div class="dropdown-menu dropdown-menu-end">
+                <a class="dropdown-item" href="#"><span data-icon="campaigns"></span>Advertiser's Campaigns</a>
+                <a class="dropdown-item" href="history.html"><span data-icon="chart"></span>Advertiser Statistics</a>
+              </div>
+            </div>
+            <div class="dropdown">
+              <button class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+              <div class="dropdown-menu dropdown-menu-end">
+                <a class="dropdown-item" href="#"><span data-icon="plus"></span>Add new campaign</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="#"><span data-icon="trash"></span>Delete</a>
+              </div>
+            </div>
+            <a class="btn btn-icon btn-ghost-secondary" href="#" title="Help" aria-label="Help"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body" id="main">
+      <div class="container-xl">
+        <div style="max-width:860px">
+          <!-- Section tabs ($aSectionNav): only when editing an existing advertiser -->
+          <ul class="nav nav-tabs mb-4" id="sectionTabs" aria-label="Advertiser">
+            <li class="nav-item"><a class="nav-link active" href="#" aria-current="page"><span class="note" title="2">2</span>Advertiser Properties</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Trackers</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">User Access</a></li>
+          </ul>
+
+          <!-- Error summary: the existing #errors_{form.id} container (strFormContainsErrors),
+               shown by the server on failed validation and toggled by jquery.validate on the client -->
+          <div class="alert alert-danger" role="alert" id="errors_clientform" hidden>
+            <div class="alert-icon"><span data-icon="warn"></span></div>
+            <div><span class="note" title="3">3</span>Form contains errors, please correct the marked fields below.</div>
+          </div>
+
+          <form class="qf d-flex flex-column gap-3" id="clientform" name="clientform" method="post" action="#" novalidate>
+            <!-- {$form.hidden}: clientid, reportlastdate, reportprevious, submit tracking … -->
+
+            <!-- QuickForm header 'header_basic' → one card per section; element → horizontal form row -->
+            <section class="card" aria-labelledby="h_basic">
+              <div class="card-header"><h3 class="card-title" id="h_basic"><span class="note" title="4">4</span>Basic information</h3></div>
+              <div class="card-body">
+                <div class="mb-3 row">
+                  <label class="col-md-3 col-form-label required" for="clientname">Name</label>
+                  <div class="col-md-9 field" style="max-width:28rem"><input class="form-control" type="text" id="clientname" name="clientname" value="Acme Outdoor Gear" required></div>
+                </div>
+                <div class="mb-3 row">
+                  <label class="col-md-3 col-form-label required" for="contact">Contact</label>
+                  <div class="col-md-9 field" style="max-width:28rem"><input class="form-control" type="text" id="contact" name="contact" value="Jane Doe" required></div>
+                </div>
+                <div class="row">
+                  <label class="col-md-3 col-form-label required" for="email">Email</label>
+                  <div class="col-md-9 field" style="max-width:28rem"><input class="form-control" type="email" id="email" name="email" value="jane.doe@example.test" required></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="h_report">
+              <div class="card-header"><h3 class="card-title" id="h_report"><span class="note" title="5">5</span>Advertiser report</h3></div>
+              <div class="card-body">
+                <div class="mb-3 row">
+                  <div class="col-md-9 offset-md-3">
+                    <label class="form-check"><input type="checkbox" class="form-check-input" name="reportdeactivate" checked><span class="form-check-label">Email when a campaign is automatically activated/deactivated</span></label>
+                    <label class="form-check mb-0"><input type="checkbox" class="form-check-input" name="report" id="report" checked><span class="form-check-label">Email campaign delivery reports</span></label>
+                  </div>
+                </div>
+                <div class="row">
+                  <label class="col-md-3 col-form-label" for="reportinterval">Number of days between campaign delivery reports</label>
+                  <div class="col-md-9 field" style="max-width:8rem"><input class="form-control" type="text" inputmode="numeric" id="reportinterval" name="reportinterval" value="7"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="h_misc">
+              <div class="card-header"><h3 class="card-title" id="h_misc">Miscellaneous</h3></div>
+              <div class="card-body">
+                <div class="mb-3 row">
+                  <div class="col-md-9 offset-md-3">
+                    <label class="form-check mb-0"><input type="checkbox" class="form-check-input" name="advertiser_limitation"><span class="form-check-label">Display only one banner from this advertiser on a web page</span></label>
+                  </div>
+                </div>
+                <div class="row">
+                  <label class="col-md-3 col-form-label" for="comments">Comments</label>
+                  <div class="col-md-9 field" style="max-width:36rem"><textarea class="form-control" id="comments" name="comments" rows="4"></textarea></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- QuickForm 'controls' element → sticky action bar -->
+            <div class="card form-actions">
+              <div class="card-body py-3 d-flex align-items-center gap-3">
+                <span class="me-auto small text-secondary"><span class="note" title="6">6</span><span class="text-danger">*</span> denotes required field</span>
+                <button type="submit" class="btn btn-primary" style="min-width:9rem" name="submit" id="saveBtn"><span class="spinner-border spinner-border-sm me-2" role="status" hidden></span>Save Changes</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="notes-list mt-4">
+            <div class="card bg-yellow-lt">
+              <div class="card-body">
+                <h3 class="card-title">Annotations — mapping to the current implementation</h3>
+                <ol class="ps-3 mb-0">
+                  <li><b>Page head.</b> Title and breadcrumb from <code>buildAdvertiserHeaderModel()</code> (header model with the entity name; <code>[ID]</code> only with the <i>ui_show_entity_id</i> preference), in Tabler's <code>page-header</code> with a <code>breadcrumb</code>. The legacy "Shortcuts" and "Actions" tool menus (<code>addAdvertiserPageToolsAndShortcuts()</code>) keep their names and entries as Bootstrap dropdowns: <i>Advertiser's Campaigns</i>, <i>Advertiser Statistics</i>; <i>Add new campaign</i>, <i>Delete</i> (with the session token and <code>returnurl</code>). Help is the existing help link.</li>
+                  <li><b>Section tabs.</b> Same <code>$aSectionNav</code> entries as today: Advertiser Properties, Trackers, User Access, as Bootstrap <code>nav-tabs</code>. Not shown for "Add new advertiser" (page id <code>advertiser-edit_new</code>): its only tab would repeat the title.</li>
+                  <li><b>Error summary.</b> Kept as the <code>#errors_clientform</code> container with <code>strFormContainsErrors</code>, because <code>ox.form.js</code> uses it as the jquery.validate <code>errorContainer</code>. Server-side and client-side errors look the same.</li>
+                  <li><b>Sections.</b> Each QuickForm <code>header</code> element becomes a <code>card</code>; fields are Bootstrap horizontal form rows (<code>row</code> › <code>col-md-3 col-form-label</code> + <code>col-md-9</code>), so they keep a label column on wide screens (like the legacy 170px column) and stack on narrow ones. Required marks come from the form rules (Tabler's <code>required</code> label class adds the <code>*</code>); size hints like <code>class="x-small"</code> on <i>reportinterval</i> become a max width. Field errors are Bootstrap's <code>invalid-feedback</code> after an <code>is-invalid</code> input: jquery.validate can produce exactly that with <code>errorElement: 'div'</code>, <code>errorClass: 'invalid-feedback'</code> and a <code>highlight</code> callback.</li>
+                  <li><b>Checkboxes.</b> <code>advcheckbox</code> elements have no label in the left column today; here they are <code>form-check</code> rows with the text as the label. A frozen element (e.g. <i>Name</i> for an advertiser account) is read-only rather than disabled (Bootstrap's <code>form-control-plaintext</code>), so its value is still readable and copyable.</li>
+                  <li><b>Controls.</b> The QuickForm <code>controls</code> element with the submit button becomes a bar that sticks to the bottom of the window while the form is long, with the existing <code>strRequiredFieldLegend</code>. No "Cancel" or "unsaved changes" — not in Revive today.</li>
+                </ol>
+                <p class="mt-3 mb-0"><b>Same form contract:</b> field names, values, hidden fields and validation rules are untouched — only the renderer changes. Custom elements (<code>form/custom-*.html</code>) and plugin elements keep their Smarty templates through the driver.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label for="mMode">Page</label>
+  <select id="mMode">
+    <option value="edit">Edit advertiser</option>
+    <option value="new">Add new advertiser</option>
+  </select>
+  <label><input type="checkbox" id="mErrors"> Server validation errors</label>
+  <label><input type="checkbox" id="mFrozen"> Advertiser account (Name frozen)</label>
+  <label><input type="checkbox" id="mIds" checked> Show entity IDs (preference)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Submit with empty or invalid fields to see client-side validation.</div>
+  <div class="flavour"><a href="../advertiser-edit.html">Original</a> · <a href="../bulma/advertiser-edit.html">Bulma</a> · <a href="../tailwind/advertiser-edit.html">Tailwind</a></div>
+</div>
+
+<script>
+$$('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon, el.closest('.dropdown-item') ? 'dropdown-item-icon' : ''));
+$('#titleIco').innerHTML = icon('advertisers', 'icon-lg');
+
+/* ---------- Validation (mirrors the form rules in advertiser-edit.php) ---------- */
+const RULES = {
+  clientname: [v => v.trim() !== '' || 'Name is required'],
+  contact: [v => v.trim() !== '' || 'Contact is required'],
+  email: [v => v.trim() !== '' || 'Email is required', v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || 'Please enter a valid email'],
+  reportinterval: [v => v === '' || /^\d+$/.test(v) || 'Please enter a number (only digits allowed)', v => v === '' || +v >= 1 || 'Must be greater than 0'],
+};
+function setError(name, msg) {
+  const input = document.getElementById(name), field = input.closest('.field');
+  let help = field.querySelector(`[data-for="${name}"]`);
+  input.classList.toggle('is-invalid', !!msg);
+  input.toggleAttribute('aria-invalid', !!msg);
+  if (msg) {
+    if (!help) { help = document.createElement('div'); help.className = 'invalid-feedback'; help.dataset.for = name; help.id = name + '-error'; field.append(help); }
+    help.textContent = msg;
+    input.setAttribute('aria-describedby', name + '-error');
+  } else if (help) { help.remove(); input.removeAttribute('aria-describedby'); }
+}
+function validate(name) {
+  const input = document.getElementById(name);
+  if (input.readOnly) { setError(name, null); return true; }
+  for (const rule of RULES[name]) { const r = rule(input.value); if (r !== true) { setError(name, r); return false; } }
+  setError(name, null); return true;
+}
+function summary() { $('#errors_clientform').hidden = !$$('.qf [aria-invalid]').length; }
+
+$('#clientform').addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = Object.keys(RULES).map(validate).every(Boolean);
+  summary();
+  if (!ok) { $('.qf [aria-invalid]').focus(); return; }
+  const b = $('#saveBtn'); b.disabled = true; $('.spinner-border', b).hidden = false;
+  setTimeout(() => {
+    b.disabled = false; $('.spinner-border', b).hidden = true;
+    App.toast(mode() === 'new'
+      ? 'Advertiser <a href="#">' + esc($('#clientname').value) + '</a> has been added, <a href="#">add a campaign</a>'
+      : 'Advertiser <a href="#">' + esc($('#clientname').value) + '</a> has been updated');
+  }, 700);
+});
+Object.keys(RULES).forEach(n => document.getElementById(n).addEventListener('input', () => {
+  if (document.getElementById(n).hasAttribute('aria-invalid')) { validate(n); summary(); }
+}));
+
+/* ---------- Mockup states ---------- */
+const mode = () => $('#mMode').value;
+function applyState() {
+  const isNew = mode() === 'new';
+  $('#sectionTabs').hidden = isNew;
+  $('#pageTools').classList.toggle('d-none', isNew);
+  $('#titleText').innerHTML = isNew ? 'Add new advertiser' : '<bdi>Acme Outdoor Gear</bdi>';
+  $('#titleId').hidden = isNew || !$('#mIds').checked;
+  document.title = (isNew ? 'Add new advertiser' : 'Advertiser') + ' · Revive Adserver (Tabler mockup)';
+  if (isNew) { ['clientname', 'contact', 'email', 'comments'].forEach(n => document.getElementById(n).value = ''); $('#reportinterval').value = '7'; }
+  else { $('#clientname').value = 'Acme Outdoor Gear'; $('#contact').value = 'Jane Doe'; }
+
+  const frozen = $('#mFrozen').checked && !isNew;
+  $('#clientname').readOnly = frozen;
+  $('#clientname').classList.toggle('form-control-plaintext', frozen);
+  $('#clientname').classList.toggle('form-control', !frozen);
+  $('label[for="clientname"]').classList.toggle('required', !frozen);
+
+  if ($('#mErrors').checked) {
+    $('#contact').value = ''; $('#email').value = 'jane.doe@example';
+    setError('contact', 'Contact is required'); setError('email', 'Please enter a valid email');
+  } else {
+    Object.keys(RULES).forEach(n => setError(n, null));
+    if (!isNew) { $('#contact').value = 'Jane Doe'; $('#email').value = 'jane.doe@example.test'; }
+  }
+  summary();
+}
+['#mMode', '#mErrors', '#mFrozen', '#mIds'].forEach(s => $(s).addEventListener('change', applyState));
+if (new URLSearchParams(location.search).has('new')) $('#mMode').value = 'new';
+applyState();
+</script>
+</body>
+</html>

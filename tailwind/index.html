@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Revive Adserver · UI mockups (Tailwind + daisyUI)</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body class="bg-base-200 min-h-screen">
+<main class="max-w-[760px] mx-auto px-5 py-12">
+  <div class="flex items-center justify-between mb-5">
+    <img src="logo.png" alt="Revive Adserver" class="h-[22px] block">
+    <span data-theme-switch></span>
+  </div>
+  <h1 class="text-3xl font-bold mb-2 flex flex-wrap items-center gap-2">UI modernisation mockups <span class="badge badge-primary badge-soft badge-lg">Tailwind + daisyUI</span></h1>
+  <p class="text-base-content/60 mb-6">The same six mockups, content, states and annotations as the <a class="link" href="../index.html">original set</a>, the <a class="link" href="../bulma/index.html">Bulma set</a> and the <a class="link" href="../tabler/index.html">Tabler set</a>, rebuilt with <a class="link" href="https://tailwindcss.com/">Tailwind CSS</a> 4 and <a class="link" href="https://daisyui.com/">daisyUI</a> 5. Each page has a yellow panel to switch states, show annotations and jump to the other versions for comparison.</p>
+  <nav class="grid gap-3" aria-label="Mockups" id="list"></nav>
+  <p class="text-xs text-base-content/60 mt-5">How it is built, and what is daisyUI and what is custom: <a class="link" href="README.md">README.md</a></p>
+  <div class="divider"></div>
+  <article class="md" data-readme="FINDINGS.md" aria-label="Findings"></article>
+</main>
+<script src="../readme.js"></script>
+<script>
+const PAGES = [
+  ['login.html', 'lock', 'Login', 'Sign-in box with the real error messages, password reset view and custom-branding option. Try admin / admin.'],
+  ['advertisers.html', 'advertisers', 'Advertisers', 'Inventory list for a Manager: All/Active filter, sorting, bulk delete with a modal, pagination, empty state.'],
+  ['advertiser-edit.html', 'edit', 'Advertiser properties (edit form)', 'HTML_QuickForm page as cards with a two-column grid: sections, required fields, server and client validation, frozen field, add-new variant.'],
+  ['delivery-rules.html', 'rules', 'Delivery rules', 'Banner Delivery Options and rule set editor: rule cards with AND/OR connectors, plugin value widgets, reorder, messages, capping per visitor.'],
+  ['stats.html', 'chart', 'Statistics: Advertisers & Campaigns', 'Default Statistics page: period selector, totals, Advertiser → Campaign → Banner tree, share bars.'],
+  ['history.html', 'history', 'Statistics: Advertiser history', 'Day, week, month, day-of-week and hourly views with a chart, totals and averages, and hourly drill-down.'],
+];
+$('#list').innerHTML = PAGES.map(([h, i, t, d]) => `<a class="group flex items-start gap-3.5 rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm transition hover:shadow-md" href="${h}">
+  <span class="icon size-9 p-2 rounded-lg bg-primary/10 text-primary">${svg(i)}</span>
+  <span><b class="block text-[15px] mb-0.5 group-hover:text-primary">${esc(t)}</b><span class="text-[13px] text-base-content/60">${esc(d)}</span></span></a>`).join('');
+</script>
+</body>
+</html>

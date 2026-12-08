@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banner · Delivery Options · Revive Adserver (Tailwind mockup)</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body class="bg-base-200 min-h-screen" data-tab="inventory">
+<nav id="appNav"></nav>
+<div class="drawer lg:drawer-open app-drawer">
+  <input id="navDrawer" type="checkbox" class="drawer-toggle">
+  <main class="drawer-content min-w-0 p-4 pb-40 lg:p-7 lg:pb-24" id="main">
+    <div class="max-w-[1240px]">
+
+      <div class="breadcrumbs text-xs py-0" id="crumbs"><ul></ul></div>
+      <div class="flex flex-wrap items-center gap-3 mb-3">
+        <h1 class="text-2xl font-bold flex items-center gap-2"><span class="note" title="1">1</span><span id="entIco" class="opacity-50"></span>
+          <span id="titleText"></span> <span class="text-sm font-normal text-base-content/50" id="titleId"></span></h1>
+        <div class="ms-auto flex items-center gap-2">
+          <details class="dropdown dropdown-end" id="shortcutsDd">
+            <summary class="btn btn-sm">Shortcuts <span data-icon="down"></span></summary>
+            <ul class="dropdown-content menu z-30 mt-1 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+              <li><a href="#"><span class="icon size-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Back to banners</a></li>
+              <li><a href="stats.html"><span data-icon="chart"></span>Banner Statistics</a></li>
+            </ul>
+          </details>
+          <details class="dropdown dropdown-end">
+            <summary class="btn btn-sm">Actions <span data-icon="down"></span></summary>
+            <ul class="dropdown-content menu z-30 mt-1 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+              <li><a href="#"><span class="icon size-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></span>Duplicate</a></li>
+              <li id="moveTool"><a href="#"><span class="icon size-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Move to…</a></li>
+              <li class="border-t border-base-300 mt-1 pt-1"><a href="#" class="text-error"><span data-icon="trash"></span>Delete</a></li>
+            </ul>
+          </details>
+          <a class="btn btn-ghost btn-sm btn-square" href="#" title="Help" aria-label="Help"><span class="icon size-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></span></a>
+        </div>
+      </div>
+
+      <div role="tablist" class="tabs tabs-border mb-5" id="sectionTabs" aria-label="Sections"></div>
+
+      <!-- Banner preview ($phpAds_breadcrumbs_extra) -->
+      <div class="-mt-2 mb-5 flex flex-wrap items-center gap-4" id="pageExtra">
+        <div class="rounded-field border border-base-300 p-2 bg-[repeating-conic-gradient(var(--color-base-200)_0_25%,var(--color-base-100)_0_50%)] bg-[length:16px_16px]">
+          <div class="w-[364px] max-w-full h-[45px] rounded-sm grid place-items-center text-[13px] font-semibold tracking-wide text-white bg-gradient-to-r from-[#1f5f99] to-[#4f9a2a]">Spring sale · up to 40% off</div>
+        </div>
+        <a class="link link-hover text-xs flex items-center gap-1" href="#"><span data-icon="search"></span>Show banner</a>
+      </div>
+
+      <form class="max-w-[920px] flex flex-col gap-4" id="aclForm" method="post" action="#" novalidate>
+        <!-- hidden: token, clientid / campaignid / bannerid (or affiliateid|agencyid / channelid) -->
+
+        <div role="status" class="alert alert-warning alert-soft" id="aUnsaved" hidden>
+          <span><span class="note" title="3">3</span>You have unsaved changes on this page, make sure you press "Save Changes" when finished</span>
+        </div>
+        <div role="alert" class="alert alert-warning alert-soft" id="aDisagree" hidden>
+          <span>WARNING: The cached delivery rules <strong>DO NOT AGREE</strong> with the delivery rules shown below<br>Please hit save changes to update the cached delivery rules</span>
+        </div>
+        <div role="alert" class="alert alert-error alert-soft" id="aDbError" hidden>
+          <span>WARNING: When saving the delivery rules, a database error occurred. Please check the delivery rules below carefully, and update, if required.</span>
+        </div>
+        <div role="alert" class="alert alert-error alert-soft" id="aInput" hidden>
+          <div>Some delivery rules report incorrect values:<ul id="aInputList" class="list-disc ps-5 mt-1"></ul></div>
+        </div>
+
+        <!-- MAX_displayAcls() -->
+        <section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="h_rules">
+          <header class="flex flex-wrap items-center gap-2 px-5 py-2.5 border-b border-base-300">
+            <h2 class="font-semibold me-auto" id="h_rules"><span class="note" title="4">4</span>Delivery Rules <span class="font-medium text-base-content/50" id="ruleCount"></span></h2>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <label class="text-xs text-base-content/60 whitespace-nowrap hidden sm:block" for="ruleType">Add delivery rule</label>
+              <select class="select select-sm flex-1 sm:w-72 sm:flex-none" id="ruleType" name="type" accesskey="n"></select>
+              <button type="button" class="btn btn-sm btn-primary btn-soft" id="addRule" name="action[new]"><span data-icon="plus"></span>Add</button>
+            </div>
+          </header>
+          <div class="p-5">
+            <p class="mb-3 text-base-content/60" id="lead"><span class="note" title="5">5</span>Only display this banner when:</p>
+            <ol id="rules"></ol>
+            <div class="text-center py-7 px-4 border border-dashed border-base-300 rounded-box text-base-content/60" id="emptyRules" hidden>
+              <b class="block text-base-content text-[15px] mb-1">No delivery rules</b>
+              <span id="emptyText">This banner can be delivered everywhere it is linked. Use “Add delivery rule” to restrict it.</span>
+            </div>
+          </div>
+          <div class="border-t border-base-300 px-4 py-2 bg-base-200/50 rounded-b-box" id="rulesFoot">
+            <button type="button" class="btn btn-sm btn-ghost text-error" id="clearRules" name="action[clear]"><span data-icon="trash"></span>Remove all delivery rules</button>
+          </div>
+        </section>
+
+        <!-- _echoDeliveryCappingHtml(): banner page only, hidden when cookies are disabled -->
+        <section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="h_cap" id="capping">
+          <h2 class="px-5 py-3 border-b border-base-300 font-semibold" id="h_cap"><span class="note" title="6">6</span>Delivery capping per visitor</h2>
+          <div class="p-5 grid md:grid-cols-[minmax(0,1fr)_260px] gap-6 items-start">
+            <div class="grid sm:grid-cols-[200px_minmax(0,1fr)] gap-x-4 gap-y-3 items-start">
+              <span class="font-medium sm:pt-1.5">Limit banner views to:</span>
+              <div class="flex flex-col gap-2 text-base-content/70">
+                <span class="flex items-center gap-2"><input class="input input-sm w-16 text-end tabular-nums" name="cap" inputmode="numeric" placeholder="-" value="3" aria-label="Banner views in total"> in total</span>
+                <span class="flex items-center gap-2"><input class="input input-sm w-16 text-end tabular-nums" name="session_capping" inputmode="numeric" placeholder="-" aria-label="Banner views per session"> per session</span>
+              </div>
+              <span class="font-medium sm:pt-1.5">Reset view counters after:</span>
+              <div class="text-base-content/70">
+                <span class="flex flex-wrap items-center gap-2">
+                  <input class="input input-sm w-16 text-end tabular-nums" name="time[hour]" inputmode="numeric" placeholder="-" value="24" aria-label="Hours"> hours
+                  <input class="input input-sm w-16 text-end tabular-nums" name="time[minute]" inputmode="numeric" placeholder="-" aria-label="Minutes"> minutes
+                  <input class="input input-sm w-16 text-end tabular-nums" name="time[second]" inputmode="numeric" placeholder="-" aria-label="Seconds"> seconds
+                </span>
+                <p class="text-xs mt-1.5 text-base-content/50">Leave empty (“-”) for no limit.</p>
+              </div>
+            </div>
+            <aside class="rounded-box border border-info/30 bg-info/5 text-sm" id="campaignCap" aria-labelledby="h_cc">
+              <div class="flex items-center gap-1.5 px-3 py-2 border-b border-info/20 font-semibold" id="h_cc"><span data-icon="campaigns"></span><a class="link" href="#">Campaign Delivery capping per visitor</a></div>
+              <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-3 py-2.5">
+                <dt class="text-base-content/60">Views in total</dt><dd class="font-semibold tabular-nums">10</dd>
+                <dt class="text-base-content/60">Per session</dt><dd class="font-semibold tabular-nums">-</dd>
+                <dt class="text-base-content/60">Reset after</dt><dd class="font-semibold tabular-nums">7 days</dd>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <div class="sticky bottom-0 z-10 flex items-center justify-end gap-3 rounded-box border border-base-300 bg-base-100/90 backdrop-blur px-5 py-3 shadow-[0_-2px_10px_rgb(16_24_40/.06)]">
+          <span class="me-auto"><span class="note" title="7">7</span><span class="badge badge-warning badge-soft" id="dirty" hidden>Unsaved changes</span></span>
+          <button type="submit" class="btn btn-primary min-w-36" name="submit" id="saveBtn"><span class="loading loading-spinner loading-sm" hidden></span>Save Changes</button>
+        </div>
+      </form>
+
+      <div class="notes-list mt-6 max-w-[920px]">
+        <div class="rounded-box border border-warning/50 bg-warning/10 p-4 text-sm">
+          <h3 class="font-semibold mb-2">Annotations — mapping to the current implementation</h3>
+          <ol class="list-decimal ps-5 space-y-1.5">
+            <li><b>Page head.</b> Same header model and tools as the other banner pages (Duplicate, Move to, Delete). For rule sets: <i>Duplicate</i> and <i>Delete</i> from <code>addChannelPageTools()</code>, breadcrumb to the website (or none for a global rule set, under Preferences).</li>
+            <li><b>Section tabs.</b> Banner: Banner Properties · <b>Delivery Options</b> · Linked Zones · Advanced. Rule set: Delivery Rule Set Properties · <b>Delivery Options</b>. The banner preview (<code>$phpAds_breadcrumbs_extra</code>) stays under the tabs, as in the edit page.</li>
+            <li><b>Messages.</b> The four existing messages of <code>MAX_displayAcls()</code>, same strings, as daisyUI soft alerts: unsaved changes (while adding/removing/reordering), cached rules disagree (<code>MAX_AclValidate</code>), database error and truncation, and the list from <code>OX_AclCheckInputsFields()</code>. Saving still shows the existing <code>strBannerAclHasBeenUpdated</code> / <code>strChannelAclHasBeenUpdated</code> toast.</li>
+            <li><b>Add delivery rule.</b> Same select (<code>type</code>, accesskey N) and <code>action[new]</code>, filtered by each plugin's <code>isAllowed($page)</code>: rule sets have no Time rules and no “Site - Delivery Rule Set”, Geo rules need the geotargeting capability. Options are grouped by their existing “Group - Name” prefix with <code>&lt;optgroup&gt;</code> — presentation only.</li>
+            <li><b>Rules.</b> One card per rule instead of zebra rows: plugin name, comparison select (<code>acl[n][comparison]</code>), the plugin's data widget, and Up / Down / Delete (<code>action[up|down|del][n]</code>) as a daisyUI <code>join</code>. The <code>acl[n][logical]</code> AND/OR select sits between two rules, where it applies; the first rule has none, as today. Day and hour pickers are labels with hidden checkboxes styled as chips (custom CSS: daisyUI has no toggle-chip component). Plugins' <code>display()</code>/<code>displayData()</code> markup would need Twig twins (as for form custom elements); untouched plugins keep their HTML inside the card. The mockup changes rules in place, the real page can keep the post-back round trip. Showing an error on the rule itself needs errors keyed by rule in <code>OX_AclCheckInputsFields()</code>; today it returns a flat list.</li>
+            <li><b>Capping.</b> <code>_echoDeliveryCappingHtml()</code> fields (<code>cap</code>, <code>session_capping</code>, <code>time[hour|minute|second]</code>, “-” for none), shown only when cookies are enabled. The campaign's capping, shown today as a second column with a link to the campaign, becomes a read-only side box, still only when the campaign has capping. <code>_echoDeliveryCappingJs()</code> validation is unchanged.</li>
+            <li><b>Save Changes.</b> The plain <code>submit</code> button becomes the sticky action bar used by the edit forms, with an “Unsaved changes” badge while the unsaved-changes message is shown.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="drawer-side z-40"><label for="navDrawer" class="drawer-overlay" aria-label="Close navigation"></label><aside id="appSide"></aside></div>
+</div>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label for="mMode">Page</label>
+  <select id="mMode">
+    <option value="banner">Banner delivery options</option>
+    <option value="channel">Website rule set</option>
+    <option value="global">Global rule set</option>
+  </select>
+  <label for="mRules">Rules</label>
+  <select id="mRules">
+    <option value="many">Several rules</option>
+    <option value="one">One rule</option>
+    <option value="none">No rules</option>
+  </select>
+  <label><input type="checkbox" id="mInput"> Input errors</label>
+  <label><input type="checkbox" id="mDisagree"> Cached rules disagree</label>
+  <label><input type="checkbox" id="mDb"> Database error</label>
+  <label><input type="checkbox" id="mGeo" checked> Geotargeting available</label>
+  <label><input type="checkbox" id="mCookies"> Cookies disabled (no capping)</label>
+  <label><input type="checkbox" id="mCampCap" checked> Campaign has capping</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Add, reorder, switch AND/OR or remove rules to see the unsaved state.</div>
+  <div class="flavour"><a href="../delivery-rules.html">Original</a> · <a href="../bulma/delivery-rules.html">Bulma</a> · <a href="../tabler/delivery-rules.html">Tabler</a></div>
+</div>
+
+<script>
+const fillIcons = (root = document) => $$('[data-icon]', root).forEach(el => el.outerHTML = icon(el.dataset.icon));
+fillIcons();
+const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>';
+
+/* ---------- Rule types: the delivery limitation plugins and their comparisons ---------- */
+const OPS = {
+  eq: { '==': 'is equal to', '!=': 'is different from' },
+  str: { '==': 'is equal to', '!=': 'is different from', '=~': 'Contains', '!~': 'Does not contain', '=x': 'Regex match', '!x': 'Regex does not match' },
+  arr: { '=~': 'Is any of', '!~': 'Is not any of' },
+  date: { '==': 'is equal to', '!=': 'is different from', '>': 'is later than', '>=': 'is later than or equal to', '<': 'is earlier than', '<=': 'is earlier than or equal to' },
+};
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const COUNTRIES = ['Australia', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France', 'Germany', 'Ireland', 'Italy', 'Japan', 'Mexico', 'Netherlands', 'New Zealand', 'Norway', 'Poland', 'Portugal', 'Spain', 'Sweden', 'Switzerland', 'United Kingdom', 'United States'];
+const LANGS = ['Danish', 'Dutch', 'English', 'French', 'German', 'Italian', 'Japanese', 'Norwegian', 'Polish', 'Portuguese', 'Spanish', 'Swedish'];
+const RULESETS = ['Homepage only', 'Sports section', 'Mobile visitors', 'Weekend traffic'];
+const TYPES = {
+  'Client:BrowserVersion': { name: 'Client - Browser Version', ops: { '==': 'is any version of' }, w: 'text', v: 'Firefox' },
+  'Client:Domain': { name: 'Client - Domain', ops: OPS.str, w: 'text' },
+  'Client:Ip': { name: 'Client - IP address', ops: OPS.eq, w: 'text' },
+  'Client:Language': { name: 'Client - Language', ops: OPS.arr, w: 'list', list: LANGS },
+  'Client:Useragent': { name: 'Client - Useragent', ops: OPS.str, w: 'text' },
+  'Geo:Continent': { name: 'Geo - Continent', ops: OPS.arr, w: 'list', list: ['Africa', 'Antarctica', 'Asia', 'Europe', 'North America', 'Oceania', 'South America'], geo: 1 },
+  'Geo:Country': { name: 'Geo - Country', ops: OPS.arr, w: 'list', list: COUNTRIES, geo: 1 },
+  'Geo:City': { name: 'Geo - City', ops: OPS.arr, w: 'text', geo: 1 },
+  'Site:Channel': { name: 'Site - Delivery Rule Set', ops: OPS.arr, w: 'rulesets', list: RULESETS, noChannel: 1 },
+  'Site:Hostnamelist': { name: 'Site - Hostname List', ops: OPS.arr, w: 'area' },
+  'Site:Pageurl': { name: 'Site - Page URL', ops: OPS.str, w: 'text' },
+  'Site:Referingpage': { name: 'Site - Referring Page', ops: OPS.str, w: 'text' },
+  'Site:Source': { name: 'Site - Source', ops: OPS.str, w: 'text' },
+  'Site:Variable': { name: 'Site - Variable', ops: OPS.str, w: 'pair' },
+  'Time:Date': { name: 'Time - Date', ops: OPS.date, w: 'date', noChannel: 1 },
+  'Time:Day': { name: 'Time - Day of week', ops: OPS.arr, w: 'days', noChannel: 1 },
+  'Time:Hour': { name: 'Time - Hour of day', ops: OPS.arr, w: 'hours', noChannel: 1 },
+};
+const GROUP_BADGE = { Client: 'badge-neutral badge-soft', Geo: 'badge-success badge-soft', Time: 'badge-warning badge-soft', Site: 'badge-info badge-soft' };
+const allowed = t => !(TYPES[t].noChannel && mode() !== 'banner') && !(TYPES[t].geo && !$('#mGeo').checked);
+
+const SAMPLES = {
+  banner: [
+    { type: 'Geo:Country', op: '=~', data: ['Germany', 'Austria', 'Switzerland'] },
+    { type: 'Time:Day', op: '=~', data: [1, 2, 3, 4, 5], logical: 'and' },
+    { type: 'Time:Hour', op: '=~', data: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], logical: 'and' },
+    { type: 'Site:Pageurl', op: '=~', data: '/outdoor/', logical: 'or' },
+    { type: 'Site:Variable', op: '==', data: ['section', 'sports'], logical: 'and' },
+  ],
+  channel: [
+    { type: 'Site:Pageurl', op: '=~', data: '/sports/' },
+    { type: 'Site:Variable', op: '==', data: ['section', 'sports'], logical: 'or' },
+    { type: 'Client:Language', op: '!~', data: ['Japanese'], logical: 'and' },
+  ],
+};
+let rules = [];
+let invalid = new Set();
+
+const ghost = (set, label) => `<button type="button" class="btn btn-xs btn-ghost text-primary" data-set="${set}">${label}</button>`;
+function widget(r, i) {
+  const t = TYPES[r.type], n = `acl[${i}][data]`;
+  const checked = v => (Array.isArray(r.data) && r.data.includes(v)) ? ' checked' : '';
+  switch (t.w) {
+    case 'days': return `<div class="flex flex-wrap gap-1.5" role="group" aria-label="Days">${DAYS.map((d, k) =>
+      `<label class="chip"><input type="checkbox" name="${n}[]" value="${k}"${checked(k)}>${d}</label>`).join('')}</div>
+      <div class="flex gap-1">${ghost('1-5', 'Weekdays')}${ghost('0,6', 'Weekend')}${ghost('none', 'Clear')}</div>`;
+    case 'hours': return `<div class="chips-hours grid grid-cols-4 md:grid-cols-6 gap-1.5 w-full max-w-[640px]" role="group" aria-label="Hours">${Array.from({ length: 24 }, (_, h) =>
+      `<label class="chip"><input type="checkbox" name="${n}[]" value="${h}"${checked(h)}>${h}:00-${h}:59</label>`).join('')}</div>
+      <div class="flex gap-1">${ghost('all', 'All')}${ghost('none', 'Clear')}</div>`;
+    case 'list': case 'rulesets': {
+      const sel = (r.data || []).length;
+      return `<div class="w-full ${t.list.length < 8 ? 'max-w-[360px] grid-cols-1' : 'max-w-[640px] grid-cols-[repeat(auto-fill,minmax(170px,1fr))]'} max-h-[200px] overflow-auto grid gap-x-4 content-start rounded-field border border-base-300 px-3 py-1.5">${t.list.map((c, k) =>
+        `<label class="flex items-center gap-2 py-1 text-[13px] cursor-pointer"><input type="checkbox" class="checkbox checkbox-xs" name="${n}[]" value="${k}"${checked(c)}>${esc(c)}${t.w === 'rulesets' ? `<a href="#" target="_blank" class="ms-auto inline-grid size-3.5 opacity-60 hover:opacity-100 hover:text-primary" title="View" aria-label="View rule set ${esc(c)}">${EXT}</a>` : ''}</label>`).join('')}</div>
+        <span class="text-xs text-base-content/60 sel-summary">${sel} selected</span>`;
+    }
+    case 'pair': return `<div class="flex flex-wrap gap-3">
+        <label class="flex flex-col gap-1 text-xs font-medium">Name<input class="input input-sm w-50" name="${n}[]" value="${esc((r.data || [])[0] || '')}"></label>
+        <label class="flex flex-col gap-1 text-xs font-medium">Value<input class="input input-sm w-50" name="${n}[]" value="${esc((r.data || [])[1] || '')}"></label></div>`;
+    case 'date': return `<div class="join"><input class="input input-sm join-item w-38" name="${n}[date]" value="${esc(r.data || '2027-01-31')}" aria-label="Date">
+        <button type="button" class="btn btn-sm join-item" aria-label="Pick a date">${icon('calendar')}</button></div>`;
+    case 'area': return `<textarea class="textarea textarea-sm w-full max-w-[440px]" name="${n}" rows="3" placeholder="One hostname per line">${esc(r.data || '')}</textarea>`;
+    default: return `<input class="input input-sm w-full max-w-[440px]" name="${n}" value="${esc(r.data ?? t.v ?? '')}" aria-label="Value">`;
+  }
+}
+
+function render() {
+  const list = $('#rules');
+  list.innerHTML = rules.map((r, i) => {
+    const t = TYPES[r.type], grp = r.type.split(':')[0], bad = invalid.has(i);
+    const err = bad ? `<p class="text-error text-sm">Site:Variable: Name contains unallowed character(s)</p>` : '';
+    return (i ? `<li class="joiner"><select class="${r.logical || 'and'}" name="acl[${i}][logical]" data-i="${i}" aria-label="Combine with the previous rule">
+        <option value="and"${r.logical !== 'or' ? ' selected' : ''}>AND</option><option value="or"${r.logical === 'or' ? ' selected' : ''}>OR</option></select></li>` : '') +
+      `<li class="rule-card rounded-box border bg-base-100 shadow-xs ${bad ? 'border-error/60 ring-3 ring-error/10' : 'border-base-300'}${r.added ? ' added' : ''}" data-i="${i}">
+        <div class="flex flex-wrap items-center gap-2.5 ps-4 pe-2 py-2">
+          <span class="flex items-center gap-2 font-semibold w-full sm:w-auto sm:min-w-52"><span class="badge badge-sm uppercase tracking-wide font-semibold text-[10.5px] ${GROUP_BADGE[grp]}">${grp}</span>${esc(t.name.split(' - ')[1])}</span>
+          <select class="select select-sm w-auto" name="acl[${i}][comparison]" aria-label="${esc(t.name)} comparison">${Object.entries(t.ops).map(([k, v]) =>
+            `<option value="${esc(k)}"${k === r.op ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>
+          <div class="join ms-auto">
+            <button type="button" class="btn btn-sm btn-square join-item" data-act="up" title="Up" aria-label="Move up"${i === 0 ? ' disabled' : ''}>${icon('up')}</button>
+            <button type="button" class="btn btn-sm btn-square join-item" data-act="down" title="Down" aria-label="Move down"${i === rules.length - 1 ? ' disabled' : ''}>${icon('down')}</button>
+            <button type="button" class="btn btn-sm btn-square join-item hover:text-error" data-act="del" title="Delete" aria-label="Delete rule">${icon('trash')}</button>
+          </div>
+        </div>
+        <div class="rule-body px-4 pt-1 pb-4 flex flex-col items-start gap-2">${widget(r, i)}${err}</div>
+      </li>`;
+  }).join('');
+  rules.forEach(r => delete r.added);
+  $('#emptyRules').hidden = rules.length > 0;
+  $('#lead').hidden = rules.length === 0;
+  $('#rulesFoot').hidden = rules.length === 0;
+  $('#ruleCount').textContent = rules.length ? `(${rules.length})` : '';
+
+  $('#aInput').hidden = invalid.size === 0;
+  $('#aInputList').innerHTML = [...invalid].map(() => '<li>Site:Variable: Name contains unallowed character(s)</li>').join('');
+}
+
+function fillTypes() {
+  const groups = {};
+  Object.keys(TYPES).filter(allowed).forEach(k => (groups[k.split(':')[0]] ??= []).push(k));
+  $('#ruleType').innerHTML = Object.entries(groups).map(([g, ks]) =>
+    `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${esc(TYPES[k].name)}</option>`).join('')}</optgroup>`).join('');
+}
+
+let dirty = false;
+function setDirty(v = true) { dirty = v; $('#aUnsaved').hidden = !v; $('#dirty').hidden = !v; }
+
+/* Rule actions: action[new], action[del][n], action[up][n], action[down][n], action[clear] */
+$('#addRule').addEventListener('click', () => {
+  const type = $('#ruleType').value, t = TYPES[type];
+  rules.push({ type, op: Object.keys(t.ops)[0], data: ['list', 'days', 'hours', 'rulesets'].includes(t.w) ? [] : undefined, logical: 'and', added: true });
+  render(); setDirty();
+  $('#rules .rule-card:last-child').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+$('#clearRules').addEventListener('click', () => { rules = []; invalid.clear(); render(); setDirty(); });
+$('#rules').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) {
+    const i = +b.closest('.rule-card').dataset.i;
+    if (b.dataset.act === 'del') { rules.splice(i, 1); if (rules[0]) delete rules[0].logical; }
+    else { const j = b.dataset.act === 'up' ? i - 1 : i + 1; [rules[i], rules[j]] = [rules[j], rules[i]]; }
+    invalid.clear(); render(); setDirty(); return;
+  }
+  const s = e.target.closest('[data-set]');
+  if (s) {
+    const boxes = [...s.closest('.rule-body').querySelectorAll('input[type=checkbox]')], v = s.dataset.set;
+    boxes.forEach((c, k) => c.checked = v === 'all' || (v === '1-5' && k >= 1 && k <= 5) || (v === '0,6' && (k === 0 || k === 6)));
+    sync(s.closest('.rule-card')); setDirty();
+  }
+});
+function sync(li) {
+  const r = rules[+li.dataset.i], t = TYPES[r.type];
+  if (['days', 'hours'].includes(t.w)) r.data = [...li.querySelectorAll('input:checked')].map(c => +c.value);
+  if (['list', 'rulesets'].includes(t.w)) {
+    r.data = [...li.querySelectorAll('input:checked')].map(c => t.list[+c.value]);
+    li.querySelector('.sel-summary').textContent = r.data.length + ' selected';
+  }
+}
+$('#rules').addEventListener('change', e => {
+  const sel = e.target.closest('.joiner select');
+  if (sel) { rules[+sel.dataset.i].logical = sel.value; sel.className = sel.value; }
+  const li = e.target.closest('.rule-card');
+  if (li) { sync(li); if (e.target.name?.endsWith('[comparison]')) rules[+li.dataset.i].op = e.target.value; }
+  setDirty();
+});
+$('#capping').addEventListener('input', () => setDirty());
+
+$('#aclForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (invalid.size) { $('#aInput').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const b = $('#saveBtn'); b.disabled = true; $('.loading', b).hidden = false;
+  setTimeout(() => {
+    b.disabled = false; $('.loading', b).hidden = true; setDirty(false);
+    $('#aDisagree').hidden = true; $('#mDisagree').checked = false;
+    App.toast(mode() === 'banner'
+      ? 'Delivery options for banner <a class="link" href="#">Spring sale 468x60</a> have been updated'
+      : 'Delivery options for the delivery rule set <a class="link" href="#">' + esc(PAGES[mode()].title) + '</a> have been updated');
+  }, 700);
+});
+
+/* ---------- Pages ---------- */
+const MENUS = {
+  inventory: ['Inventory', [['Advertisers', 'Advertisers', 'advertisers.html', 'advertisers'], ['Campaigns', 'Campaigns', '#', 'campaigns'], ['Banners', 'Banners', '#', 'banners'], '-',
+    ['Websites', 'Websites', '#', 'websites'], ['Zones', 'Zones', '#', 'zones'], ['Delivery Rule Sets', 'Delivery Rule Sets', '#', 'rules'], '-', ['User Access', 'User Access', '#', 'users']]],
+  prefs: ['Preferences', [['User Preferences', 'User Preferences', '#'], ['Account Preferences', 'Account Preferences', '#'], ['User Log', 'User Log', '#'], ['Delivery Rule Set Management', 'Delivery Rule Set Management', '#']]],
+};
+const PAGES = {
+  banner: { side: 'inventory', current: 'Banners', icon: 'banners', title: 'Spring sale 468x60', id: 12,
+    crumbs: ['<a href="advertisers.html">Advertiser: Acme Outdoor Gear</a>', '<a href="#">Campaign: Spring 2027</a>'],
+    tabs: ['Banner Properties', 'Delivery Options', 'Linked Zones', 'Advanced'] },
+  channel: { side: 'inventory', current: 'Delivery Rule Sets', icon: 'rules', title: 'Sports pages', id: 4,
+    crumbs: ['<a href="#">Website: example-news.com</a>'],
+    tabs: ['Delivery Rule Set Properties', 'Delivery Options'] },
+  global: { side: 'prefs', current: 'Delivery Rule Set Management', icon: 'rules', title: 'Weekend traffic', id: 7,
+    crumbs: [], tabs: ['Delivery Rule Set Properties', 'Delivery Options'] },
+};
+const mode = () => $('#mMode').value;
+
+function applyState(resetRules) {
+  const m = mode(), p = PAGES[m], isBanner = m === 'banner';
+  document.body.dataset.tab = p.side;
+  App.renderNav();
+  App.renderSide(...MENUS[p.side], p.current);
+  $('#crumbs ul').innerHTML = p.crumbs.map(c => `<li>${c}</li>`).join(''); $('#crumbs').hidden = !p.crumbs.length;
+  $('#entIco').innerHTML = icon(p.icon, 'size-6');
+  $('#titleText').innerHTML = '<bdi>' + esc(p.title) + '</bdi>';
+  $('#titleId').textContent = '[' + p.id + ']';
+  $('#sectionTabs').innerHTML = p.tabs.map(t => t === 'Delivery Options'
+    ? `<a role="tab" class="tab tab-active" href="#" aria-current="page"><span class="note" title="2">2</span>${t}</a>` : `<a role="tab" class="tab" href="#">${t}</a>`).join('');
+  $('#shortcutsDd').hidden = !isBanner;
+  $('#moveTool').hidden = !isBanner;
+  $('#pageExtra').hidden = !isBanner;
+  $('#capping').hidden = !isBanner || $('#mCookies').checked;
+  $('#campaignCap').hidden = !$('#mCampCap').checked;
+  $('#lead').lastChild.textContent = isBanner ? 'Only display this banner when:' : 'Only match this rule set when:';
+  $('#emptyText').textContent = isBanner
+    ? 'This banner can be delivered everywhere it is linked. Use “Add delivery rule” to restrict it.'
+    : 'Use “Add delivery rule” to define when this rule set matches.';
+  document.title = (isBanner ? 'Banner' : 'Delivery Rule Set') + ' · Delivery Options · Revive Adserver (Tailwind mockup)';
+
+  if (resetRules) {
+    const src = SAMPLES[isBanner ? 'banner' : 'channel'].filter(r => allowed(r.type));
+    rules = structuredClone($('#mRules').value === 'none' ? [] : $('#mRules').value === 'one' ? src.slice(0, 1) : src);
+    if (rules[0]) delete rules[0].logical;
+    setDirty(false);
+  }
+  invalid.clear();
+  if ($('#mInput').checked) {
+    let i = rules.findIndex(r => r.type === 'Site:Variable');
+    if (i < 0) { rules.push({ type: 'Site:Variable', op: '==', data: [], logical: 'and' }); i = rules.length - 1; }
+    rules[i].data = ['section|area', 'sports'];
+    invalid.add(i);
+  }
+  $('#aDisagree').hidden = !$('#mDisagree').checked;
+  $('#aDbError').hidden = !$('#mDb').checked;
+  fillTypes(); render();
+}
+['#mMode', '#mRules', '#mGeo'].forEach(s => $(s).addEventListener('change', () => applyState(true)));
+['#mInput', '#mDisagree', '#mDb', '#mCookies', '#mCampCap'].forEach(s => $(s).addEventListener('change', () => applyState(false)));
+
+document.addEventListener('DOMContentLoaded', () => applyState(true));
+</script>
+</body>
+</html>

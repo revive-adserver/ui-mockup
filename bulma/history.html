@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertiser Statistics · Revive Adserver (Bulma mockup)</title>
+<link rel="stylesheet" href="vendor/bulma.min.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<style>
+  /* Entity header with switcher (breadcrumbs-title.html + entityList navigator) */
+  .page-head .title .lbl { color: var(--bulma-text-weak); font-weight: 500; }
+  .ent-switch { font-size: inherit !important; font-weight: inherit; height: auto; padding: 2px 6px; margin-inline-start: -6px; color: inherit !important; }
+  .ent-panel { width: 300px; }
+  .ent-panel .dropdown-content { max-height: 340px; overflow: auto; }
+  .page-head .dropdown-menu { font-size: 14px; font-weight: 400; letter-spacing: 0; }
+
+  /* Period bar (same as stats.html) */
+  .period { display: flex; align-items: flex-end; gap: .6rem; flex-wrap: wrap; padding: .75rem; }
+  .period .field { margin: 0 !important; }
+  .period .label { font-size: 12px; color: var(--bulma-text-weak); margin-bottom: .25rem !important; }
+  .period .select select { width: 170px; }
+  .period input[type="date"] { width: 150px; }
+  .period .dash { color: var(--bulma-text-weak); padding-bottom: .5rem; }
+  .period .range-text { margin-inline-start: auto; color: var(--bulma-text-weak); font-size: 13px; padding-bottom: .5rem; font-variant-numeric: tabular-nums; }
+  .vsep { width: 1px; align-self: stretch; background: var(--app-border); margin: 0 .25rem; }
+  #viewBy { margin: 0 !important; flex-wrap: nowrap; }
+  #viewBy .button { margin-bottom: 0; }
+
+  /* Chart card */
+  .metric-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--app-border); }
+  .metric-tabs button {
+    text-align: start; padding: .75rem 1rem .6rem; border: 0; background: none; font: inherit; cursor: pointer; color: var(--bulma-text-weak);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; min-width: 0;
+  }
+  .metric-tabs button:first-child { border-start-start-radius: var(--bulma-card-radius); }
+  .metric-tabs button:last-child { border-start-end-radius: var(--bulma-card-radius); }
+  .metric-tabs button + button { border-inline-start: 1px solid var(--app-border); }
+  .metric-tabs button:hover { background: var(--bulma-scheme-main-bis); }
+  .metric-tabs button[aria-selected="true"] { border-bottom-color: var(--bulma-link); background: var(--bulma-link-soft); }
+  .metric-tabs .heading { display: block; margin: 0; font-weight: 600; }
+  .metric-tabs .v { display: block; font-size: 22px; font-weight: 650; color: var(--bulma-text-strong); font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metric-tabs button[aria-selected="true"] .heading { color: var(--bulma-link); }
+  .chart-wrap { position: relative; padding: .9rem 1rem .5rem; }
+  .chart-title { display: flex; align-items: baseline; gap: .6rem; font-size: 13px; color: var(--bulma-text-weak); margin-bottom: .25rem; }
+  .chart-title b { color: var(--bulma-text-strong); font-weight: 600; }
+  .chart-title .avg-key { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .chart-title .avg-key i { width: 16px; border-top: 2px dashed var(--bulma-text-weak); display: inline-block; }
+  svg.chart { display: block; width: 100%; height: 260px; overflow: visible; }
+  svg.chart .grid line { stroke: var(--bulma-border-weak); }
+  svg.chart .axis text { fill: var(--bulma-text-weak); font-size: 11px; font-variant-numeric: tabular-nums; }
+  svg.chart .bar { fill: var(--bulma-link); }
+  svg.chart .bar.dim { fill: color-mix(in srgb, var(--bulma-link) 35%, var(--bulma-scheme-main)); }
+  svg.chart .bar.hot { fill: var(--bulma-link-bold); }
+  svg.chart .avg { stroke: var(--bulma-text-weak); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg.chart .hit { fill: transparent; cursor: pointer; }
+  svg.chart .baseline { stroke: var(--bulma-border); }
+  .tip {
+    position: absolute; pointer-events: none; z-index: 10; display: none;
+    background: #1c2733; color: #fff; border: 1px solid #3a4756; border-radius: var(--bulma-radius); padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(16, 24, 40, .2);
+    min-width: 170px; font-variant-numeric: tabular-nums;
+  }
+  .tip b { display: block; margin-bottom: 4px; font-size: 12px; }
+  .tip .r { display: flex; justify-content: space-between; gap: 16px; color: #c9d2dc; }
+  .tip .r.sel { color: #fff; font-weight: 600; }
+  .tip .hint { margin-top: 6px; color: #8fa1b3; font-size: 11px; }
+
+  /* History table */
+  .hist tbody td { height: 40px; }
+  .hist td.key { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hist td.key a { font-weight: 600; color: var(--bulma-text-strong); }
+  .hist td.key a:hover { color: var(--bulma-link); }
+  .hist td.key .wd { color: var(--bulma-text-weak); font-size: 12px; margin-inline-start: 6px; }
+  .hist tr.zero td { color: var(--bulma-text-weak); }
+  .hist tr.hot td { background: var(--bulma-link-soft) !important; }
+  .hist tfoot td { background: var(--bulma-scheme-main-bis); font-weight: 650; border-top: 1px solid var(--app-border); }
+  .hist tfoot tr + tr td { font-weight: 500; color: var(--bulma-text-weak); }
+  .hist th.sel, .hist td.sel { background: hsla(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-l), .06); }
+  .hist .wk-head td { background: var(--bulma-scheme-main-bis); font-weight: 600; }
+  .hist .wk-metric td:first-child { color: var(--bulma-text-weak); padding-inline-start: 28px; }
+  .card-foot-bar em { font-style: normal; font-weight: 600; color: var(--bulma-text-strong); }
+
+  @media (max-width: 900px) {
+    .metric-tabs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .metric-tabs button + button { border-inline-start: 0; }
+    .period .range-text { margin-inline-start: 0; width: 100%; }
+    svg.chart { height: 200px; }
+    #viewBy, .tabs { max-width: 100%; overflow-x: auto; }
+  }
+</style>
+</head>
+<body data-tab="stats" data-side="advcamp">
+<nav id="appNav"></nav>
+<div class="app-layout">
+  <aside id="appSide"></aside>
+  <main class="app-main">
+    <div class="container">
+
+      <!-- ===== Entity header ===== -->
+      <nav class="breadcrumb is-small mb-1" aria-label="Breadcrumb"><ul><li><a href="stats.html">Advertisers &amp; Campaigns</a></li></ul></nav>
+      <div class="page-head mb-2">
+        <h1 class="title is-4">
+          <span class="note" title="1">1</span>
+          <span class="lbl">Advertiser:</span>
+          <span class="dropdown" id="entDd">
+            <span class="dropdown-trigger">
+              <button class="button is-plain ent-switch" aria-haspopup="true" aria-expanded="false" title="Switch advertiser">
+                <bdi id="entName">Acme Outdoor Gear</bdi><span class="icon is-small has-text-weak" data-icon="down"></span>
+              </button>
+            </span>
+            <div class="dropdown-menu ent-panel" role="menu"><div class="dropdown-content" id="entList"></div></div>
+          </span>
+        </h1>
+        <div class="actions"><button class="button" id="exportBtn"></button></div>
+      </div>
+      <div class="tabs mb-4">
+        <ul aria-label="Advertiser statistics">
+          <li class="is-active"><a href="#" aria-current="page">Advertiser Statistics</a></li>
+          <li><a href="#">Campaigns</a></li>
+          <li><a href="#">Website Distribution</a></li>
+        </ul>
+      </div>
+
+      <!-- ===== Period + View by ===== -->
+      <form class="box period mb-4" onsubmit="event.preventDefault()">
+        <span class="note" style="align-self:center" title="2">2</span>
+        <div class="field">
+          <label class="label" for="preset">Period</label>
+          <div class="control"><div class="select is-small"><select id="preset">
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="this_week">This week</option>
+            <option value="last_7_days">Last 7 days</option>
+            <option value="last_week">Last week</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+            <option value="all_stats">All statistics</option>
+            <option value="specific">Specific dates</option>
+          </select></div></div>
+        </div>
+        <div class="field">
+          <label class="label" for="pStart">From</label>
+          <div class="control"><input class="input is-small" type="date" id="pStart"></div>
+        </div>
+        <span class="dash">–</span>
+        <div class="field">
+          <label class="label" for="pEnd"><span class="is-sr-only">to</span>&nbsp;</label>
+          <div class="control"><input class="input is-small" type="date" id="pEnd"></div>
+        </div>
+        <button class="button is-primary is-small" id="applyBtn" hidden>Apply</button>
+        <span class="vsep" aria-hidden="true"></span>
+        <div class="field">
+          <label class="label" id="viewLbl">View by</label>
+          <div class="buttons has-addons are-small" role="group" aria-labelledby="viewLbl" id="viewBy">
+            <button type="button" class="button" data-view="day">Day</button>
+            <button type="button" class="button" data-view="week">Week</button>
+            <button type="button" class="button" data-view="month">Month</button>
+            <button type="button" class="button" data-view="dow">Day of week</button>
+            <button type="button" class="button" data-view="hour">Hour</button>
+          </div>
+        </div>
+        <span class="range-text" id="rangeText"></span>
+      </form>
+
+      <!-- ===== Chart ===== -->
+      <section class="card mb-4" id="chartCard">
+        <div class="metric-tabs" role="tablist" aria-label="Metric to chart" id="metricTabs"></div>
+        <div class="chart-wrap" id="chartWrap">
+          <div class="chart-title"><span class="note" title="3">3</span><b id="chartTitle"></b><span id="chartSub"></span>
+            <span class="avg-key"><i></i>Average</span></div>
+          <svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+      </section>
+
+      <!-- ===== Table ===== -->
+      <div class="card" id="tableCard">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable hist">
+            <thead><tr id="headRow"></tr></thead>
+            <tbody id="rows"></tbody>
+            <tfoot id="foot"></tfoot>
+          </table>
+        </div>
+        <div class="card-foot-bar" id="pagerFoot"></div>
+      </div>
+
+      <div class="notes-list">
+        <article class="message is-warning">
+          <div class="message-header"><p>Annotations — mapping to the current implementation</p></div>
+          <div class="message-body content">
+            <ol>
+              <li><b>Header.</b> <code>stats.php?entity=advertiser&amp;breakdown=history&amp;clientid=…</code> (<code>…Controller_AdvertiserHistory</code>, <code>breakdown_by_date.html</code>). Title and breadcrumb come from the existing entity header (<code>_addBreadcrumbs</code>); the name opens the existing entity navigator to jump to another advertiser (a Bulma dropdown with a filter). The three tabs are the sibling menu entries already defined for this page (Advertiser Statistics / Campaigns / Website Distribution).</li>
+              <li><b>Period &amp; View by.</b> Same period presets and dates as every stats page. "View by" is the existing <code>statsBreakdown</code> select (day, week, month, dow, hour), moved up next to the period because it changes the whole page, not just the table. Shown as Bulma addon buttons.</li>
+              <li><b>Chart (new presentation, no new data).</b> Plots exactly the rows the table shows, for one metric at a time; the metric picker is the Total row of the visible columns. One axis only — CTR and eCPM are never plotted against counts. The dashed line is the existing Average row. Hovering a bar shows every visible column for that period and highlights the table row; clicking a day drills into its hourly breakdown, as the date link does today. The chart covers the whole period even when the table is paginated.</li>
+              <li><b>Table.</b> Same key column (Day/Week/Month/Day of week/Hour, with today's default sort: newest first; hour and day-of-week ascending), same metric columns, Total and "Average (N days)" rows, day → hourly drill-down link, and the same pager rules: 15 rows per page (4 for weeks) with the items-per-page selector and Bulma's <code>pagination</code>, no pager for hours, days of week, This month and Last month. Week view keeps today's layout of one block per week with a column per weekday.</li>
+            </ol>
+            <p><b>Not added on purpose:</b> comparison with the previous period, forecasts, or multi-metric overlays. They'd be reasonable follow-ups but need new queries or new UI decisions.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label><input type="checkbox" id="mReq"> Extra columns: Requests, Conversions</label>
+  <label><input type="checkbox" id="mEmpty"> No statistics for period</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Try "Last month", "All statistics" + Month, or click a bar.</div>
+  <div class="flavour"><a href="../history.html">Original</a> · <a href="../tailwind/history.html">Tailwind</a> · <a href="../tabler/history.html">Tabler</a></div>
+</div>
+
+<script>
+$$('[data-icon]').forEach(el => el.innerHTML = svg(el.dataset.icon));
+$('#exportBtn').innerHTML = `${icon('download')}<span>Export Statistics to Excel</span>`;
+
+const COLS_DEFAULT = [
+  { k: 'imp', name: 'Impressions', fmt: 'int' }, { k: 'clk', name: 'Clicks', fmt: 'int' },
+  { k: 'ctr', name: 'CTR', fmt: 'pct' }, { k: 'rev', name: 'Revenue', fmt: 'money' }, { k: 'ecpm', name: 'eCPM', fmt: 'money' },
+];
+const COLS_EXTRA_FIRST = { k: 'req', name: 'Requests', fmt: 'int' }, COLS_EXTRA_LAST = { k: 'conv', name: 'Conversions', fmt: 'int' };
+let COLS = COLS_DEFAULT;
+
+const nf0 = new Intl.NumberFormat('en-US'), nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v, f) => f === 'int' ? nf0.format(Math.round(v)) : f === 'pct' ? nf2.format(v * 100) + '%' : nf2.format(v);
+const DAY = 864e5, TODAY = Date.UTC(2026, 11, 8);
+const p2 = n => String(n).padStart(2, '0');
+const dmy = t => { const d = new Date(t); return `${p2(d.getUTCDate())}-${p2(d.getUTCMonth() + 1)}-${d.getUTCFullYear()}`; };
+const iso = t => new Date(t).toISOString().slice(0, 10);
+const DOW = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DOWS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const wdIdx = t => (new Date(t).getUTCDay() + 6) % 7; // Monday = 0 (ui_week_start_day = 1)
+
+/* ---------- Mock data: daily stats for a few fictitious advertisers ---------- */
+const ADVS = [["Acme Outdoor Gear", 1.0, 1.35], ["Bluefin Travel", 0.42, 3.7], ["Contoso Advertising", 0.68, 3.1], ["Fabrikam Motors", 1.35, 1.75], ["Harbor City Bank", 0.45, 3.55], ["Lumen Electronics", 1.4, 3.47], ["Tailspin Toys", 0.6, 2.9]];
+const START = Date.UTC(2024, 2, 4);
+function series(scale, cpm, seed) {
+  let s = seed; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const out = new Map();
+  for (let t = START; t <= TODAY; t += DAY) {
+    const d = new Date(t), m = d.getUTCMonth(), wd = wdIdx(t);
+    const age = (t - START) / (365 * DAY);
+    const season = 1 + (m === 10 ? .35 : m === 11 ? .55 : m === 0 ? -.2 : m >= 5 && m <= 7 ? -.12 : 0);
+    const week = wd >= 5 ? .72 : wd === 0 ? 1.08 : 1;
+    const gap = (t >= Date.UTC(2025, 6, 14) && t <= Date.UTC(2025, 6, 20)) ? 0 : 1; // a paused week
+    const imp = Math.round(52000 * scale * (0.7 + age * .25) * season * week * (0.85 + R() * .3) * gap * (t === TODAY ? .55 : 1));
+    const clk = Math.round(imp * (0.0034 + R() * .0016));
+    out.set(t, { imp, clk, rev: imp / 1000 * cpm, req: Math.round(imp * (1.03 + R() * .05)), conv: Math.round(clk * (0.02 + R() * .03)) });
+  }
+  return out;
+}
+const DATA = ADVS.map(([n, sc, cpm], i) => ({ name: n, s: series(sc, cpm, 7919 * (i + 3)) }));
+const HOUR = [.012,.008,.006,.005,.005,.008,.018,.032,.05,.058,.06,.061,.062,.06,.058,.056,.055,.056,.057,.058,.056,.049,.036,.023];
+
+/* ---------- State (stats.php params) ---------- */
+const S = { adv: 0, preset: 'last_7_days', start: 0, end: 0, view: 'day', metric: 'imp', listorder: null, dir: -1, page: 1, perPage: 15, empty: false, hourDay: null };
+
+function presetRange(p) {
+  const t = TODAY, wd = wdIdx(t);
+  return ({ today: [t, t], yesterday: [t - DAY, t - DAY], this_week: [t - wd * DAY, t], last_7_days: [t - 6 * DAY, t],
+    last_week: [t - (wd + 7) * DAY, t - (wd + 1) * DAY], this_month: [Date.UTC(2026, 11, 1), t],
+    last_month: [Date.UTC(2026, 10, 1), Date.UTC(2026, 10, 30)], all_stats: [START, t] })[p];
+}
+function setPreset(p, keepView) {
+  S.preset = p; S.hourDay = null;
+  if (p !== 'specific') [S.start, S.end] = presetRange(p);
+  $('#preset').value = p; $('#pStart').value = iso(S.start); $('#pEnd').value = iso(S.end);
+  $('#applyBtn').hidden = true; S.page = 1;
+  if (!keepView && (p === 'today' || p === 'yesterday') && S.view === 'day') S.view = 'hour';
+  if (!keepView && p !== 'today' && p !== 'yesterday' && S.view === 'hour') S.view = 'day';
+  render();
+}
+const ndays = () => Math.round((S.end - S.start) / DAY) + 1;
+const add = (a, b) => { for (const k of ['imp','clk','rev','req','conv']) a[k] += b[k]; return a; };
+const zero = () => ({ imp: 0, clk: 0, rev: 0, req: 0, conv: 0 });
+const derive = m => ({ ...m, ctr: m.imp ? m.clk / m.imp : 0, ecpm: m.imp ? m.rev / m.imp * 1000 : 0 });
+
+/* Build the rows for the current breakdown — chronological order */
+function buckets() {
+  const s = DATA[S.adv].s, out = [];
+  if (S.empty) return out;
+  if (S.view === 'day') {
+    for (let t = S.start; t <= S.end; t += DAY) out.push({ key: t, label: dmy(t), sub: DOWS[wdIdx(t)], short: `${p2(new Date(t).getUTCDate())}/${p2(new Date(t).getUTCMonth() + 1)}`, m: add(zero(), s.get(t)), link: true });
+  } else if (S.view === 'month') {
+    const map = new Map();
+    for (let t = S.start; t <= S.end; t += DAY) {
+      const d = new Date(t), k = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      if (!map.has(k)) map.set(k, { key: k, label: `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`, short: `${MON[d.getUTCMonth()].slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}`, m: zero() });
+      add(map.get(k).m, s.get(t));
+    }
+    out.push(...map.values());
+  } else if (S.view === 'dow') {
+    const arr = DOW.map((n, i) => ({ key: i, label: n, short: DOWS[i], m: zero() }));
+    for (let t = S.start; t <= S.end; t += DAY) add(arr[wdIdx(t)].m, s.get(t));
+    out.push(...arr);
+  } else if (S.view === 'hour') {
+    const days = S.hourDay ? [S.hourDay, S.hourDay] : [S.start, S.end];
+    const tot = zero(); for (let t = days[0]; t <= days[1]; t += DAY) add(tot, s.get(t));
+    HOUR.forEach((f, h) => out.push({ key: h, label: `${p2(h)}:00`, short: p2(h), m: { imp: tot.imp * f, clk: tot.clk * f, rev: tot.rev * f, req: tot.req * f, conv: tot.conv * f } }));
+  } else if (S.view === 'week') {
+    const map = new Map();
+    for (let t = S.start; t <= S.end; t += DAY) {
+      const k = t - wdIdx(t) * DAY;
+      if (!map.has(k)) map.set(k, { key: k, label: `${dmy(k)} – ${dmy(k + 6 * DAY)}`, short: `${p2(new Date(k).getUTCDate())}/${p2(new Date(k).getUTCMonth() + 1)}`, m: zero(), days: Array(7).fill(null) });
+      const w = map.get(k); add(w.m, s.get(t)); w.days[wdIdx(t)] = { t, m: derive(add(zero(), s.get(t))) };
+    }
+    out.push(...map.values());
+  }
+  out.forEach(b => b.m = derive(b.m));
+  return out;
+}
+const VIEW = {
+  day:   { key: 'Day', avg: 'Days' }, week: { key: 'Week', avg: 'Weeks' }, month: { key: 'Month', avg: 'Months' },
+  dow:   { key: 'Day of week', avg: 'Weekdays' }, hour: { key: 'Hour', avg: 'hours' }
+};
+
+/* ---------- Chart (SVG, single metric, single axis) ---------- */
+function niceStep(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+function niceMax(v) { if (v <= 0) return 1; const st = niceStep(v / 4); return Math.ceil(v / st) * st; }
+function compact(v, c) {
+  if (c.fmt === 'pct') return nf2.format(v * 100).replace(/\.?0+$/, '') + '%';
+  if (c.fmt === 'money') return v >= 1000 ? (v / 1000).toFixed(v >= 1e4 ? 0 : 1) + 'k' : nf2.format(v).replace(/\.00$/, '');
+  return v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + 'k' : String(Math.round(v));
+}
+let CH = null;
+function drawChart(bks, avg) {
+  const svgEl = $('#chart'), W = svgEl.clientWidth || 800, H = svgEl.clientHeight || 260;
+  const c = COLS.find(x => x.k === S.metric) || COLS[0];
+  const rtl = document.documentElement.dir === 'rtl';
+  const L = rtl ? 8 : 48, Rr = rtl ? 48 : 8, T = 10, B = 24, iw = W - L - Rr, ih = H - T - B;
+  const vals = bks.map(b => b.m[c.k]), max = niceMax(Math.max(...vals, avg) * 1.04), ticks = Math.round(max / niceStep(Math.max(...vals, avg) * 1.04 / 4));
+  const n = bks.length, band = iw / Math.max(n, 1), bw = Math.min(Math.max(band - 2, 1), 28); // 2px surface gap
+  const X = i => rtl ? L + iw - (i + 1) * band : L + i * band;
+  const Y = v => T + ih - (v / max) * ih;
+  let g = '<g class="grid axis">';
+  for (let i = 0; i <= ticks; i++) { const v = max * i / ticks, y = Y(v); g += `<line x1="${L}" x2="${W - Rr}" y1="${y}" y2="${y}"/><text x="${rtl ? W - Rr + 8 : L - 8}" y="${y + 4}" text-anchor="${rtl ? 'start' : 'end'}">${compact(v, c)}</text>`; }
+  g += '</g>';
+  const every = Math.ceil(n / Math.max(1, Math.floor(iw / 56)));
+  let xl = '<g class="axis">';
+  bks.forEach((b, i) => { if (i % every === 0 || n <= 12) xl += `<text x="${X(i) + band / 2}" y="${H - 6}" text-anchor="middle">${esc(b.short)}</text>`; });
+  xl += '</g>';
+  let bars = '', hits = '';
+  bks.forEach((b, i) => {
+    const v = vals[i], x = X(i) + (band - bw) / 2, y = Y(v), h = T + ih - y, r = Math.min(4, bw / 2, h);
+    if (h > 0.5) bars += `<path class="bar" data-i="${i}" d="M${x},${T + ih}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${T + ih}Z"/>`;
+    hits += `<rect class="hit" data-i="${i}" x="${X(i)}" y="${T}" width="${band}" height="${ih}"/>`;
+  });
+  const ay = Y(avg);
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.innerHTML = g + `<line class="baseline" x1="${L}" x2="${W - Rr}" y1="${T + ih}" y2="${T + ih}"/>` + bars + `<line class="avg" x1="${L}" x2="${W - Rr}" y1="${ay}" y2="${ay}"/>` + xl + hits;
+  CH = { bks, band, X, L, c };
+}
+function hover(i) {
+  $$('#chart .bar').forEach(b => b.classList.toggle('hot', +b.dataset.i === i));
+  $$('#chart .bar').forEach(b => b.classList.toggle('dim', i != null && +b.dataset.i !== i));
+  $$('#rows tr[data-k]').forEach(r => r.classList.toggle('hot', i != null && r.dataset.k === String(CH.bks[i].key)));
+  const tip = $('#tip');
+  if (i == null) { tip.style.display = 'none'; return; }
+  const b = CH.bks[i];
+  tip.innerHTML = `<b>${esc(b.label)}${b.sub ? ' · ' + b.sub : ''}</b>` + COLS.map(c => `<div class="r ${c.k === S.metric ? 'sel' : ''}"><span>${c.name}</span><span>${fmt(b.m[c.k], c.fmt)}</span></div>`).join('') +
+    (b.link && S.view === 'day' ? '<div class="hint">Click for hourly breakdown</div>' : '');
+  tip.style.display = 'block';
+  const wrap = $('#chartWrap').getBoundingClientRect(), svgR = $('#chart').getBoundingClientRect();
+  let x = svgR.left - wrap.left + CH.X(i) + CH.band / 2 + 12;
+  if (x + tip.offsetWidth > wrap.width - 8) x -= tip.offsetWidth + 24;
+  tip.style.left = x + 'px'; tip.style.top = (svgR.top - wrap.top + 8) + 'px';
+}
+
+/* ---------- Render ---------- */
+const CHART_HTML = $('#chartWrap').innerHTML;
+function render() {
+  $$('#viewBy button').forEach(b => { const on = b.dataset.view === S.view; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-link', on); b.classList.toggle('is-selected', on); });
+  $('#entName').textContent = DATA[S.adv].name;
+  const isHourDay = S.view === 'hour' && S.hourDay;
+  $('#rangeText').textContent = isHourDay ? `${dmy(S.hourDay)} · by hour` : S.preset === 'all_stats' ? 'All statistics' : (ndays() === 1 ? dmy(S.start) : `${dmy(S.start)} to ${dmy(S.end)} · ${ndays()} days`);
+
+  const bks = buckets();
+  const tot = derive(bks.reduce((a, b) => add(a, b.m), zero()));
+  const nb = bks.length || 1;
+  const avg = derive({ imp: tot.imp / nb, clk: tot.clk / nb, rev: tot.rev / nb, req: tot.req / nb, conv: tot.conv / nb });
+  if (!COLS.find(c => c.k === S.metric)) S.metric = 'imp';
+
+  // Metric tabs (= Total row)
+  $('#metricTabs').innerHTML = COLS.map(c => `<button role="tab" aria-selected="${c.k === S.metric}" data-metric="${c.k}"><span class="heading">${c.name}</span><span class="v">${fmt(tot[c.k], c.fmt)}</span></button>`).join('');
+
+  const empty = !bks.length || !tot.imp;
+  $('#exportBtn').disabled = empty;
+  if (empty) {
+    $('#chartWrap').innerHTML = `<div class="empty-state"><div class="ill">${svg('chart')}</div><h2 class="title is-5">No statistics</h2><p>There are currently no statistics available for the period ${dmy(S.start)} to ${dmy(S.end)}</p></div>`;
+    $('#tableCard').hidden = true;
+    return;
+  }
+  if (!$('#chart')) { $('#chartWrap').innerHTML = CHART_HTML; bindChart(); }
+  $('#tableCard').hidden = false;
+
+  const mc = COLS.find(c => c.k === S.metric);
+  $('#chartTitle').textContent = `${mc.name} by ${VIEW[S.view].key.toLowerCase()}`;
+  $('#chartSub').textContent = '';
+  drawChart(bks, avg[S.metric]);
+
+  // Table
+  const v = VIEW[S.view];
+  if (S.listorder === null) { S.listorder = 'key'; S.dir = (S.view === 'hour' || S.view === 'dow') ? 1 : -1; }
+  const th = (k, label, cls = '') => `<th class="${cls} ${k === S.metric ? 'sel' : ''}" ${S.listorder === k ? `aria-sort="${S.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button class="sort" data-sort="${k}">${label} <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 5l4 5H6z"/></svg></button></th>`;
+
+  if (S.view === 'week') {
+    $('#headRow').innerHTML = th('key', 'Week') + DOWS.map(d => `<th class="num">${d}</th>`).join('') + '<th class="num">Total</th>';
+    let weeks = bks.slice().sort((a, b) => (a.key - b.key) * (S.listorder === 'key' ? S.dir : -1));
+    const per = 4, pages = Math.ceil(weeks.length / per); S.page = Math.min(S.page, pages || 1);
+    const shown = weeks.length > per ? weeks.slice((S.page - 1) * per, S.page * per) : weeks;
+    $('#rows').innerHTML = shown.map(w =>
+      `<tr class="wk-head" data-k="${w.key}"><td>${w.label}</td>${w.days.map(d => `<td class="num">${d ? dmy(d.t).slice(0, 5) : ''}</td>`).join('')}<td></td></tr>` +
+      COLS.map(c => `<tr class="wk-metric"><td>${c.name}</td>${w.days.map(d => `<td class="num">${d ? fmt(d.m[c.k], c.fmt) : ''}</td>`).join('')}<td class="num"><b>${fmt(w.m[c.k], c.fmt)}</b></td></tr>`).join('')
+    ).join('');
+    $('#foot').innerHTML = '';
+    pagerFoot(weeks.length, per, pages, false);
+    return;
+  }
+
+  $('#headRow').innerHTML = th('key', v.key) + COLS.map(c => th(c.k, c.name, 'num')).join('');
+  const rows = bks.slice().sort((a, b) => (S.listorder === 'key' ? (a.key - b.key) : (a.m[S.listorder] - b.m[S.listorder])) * S.dir);
+
+  const noPager = S.view !== 'day' || S.preset === 'this_month' || S.preset === 'last_month';
+  const per = S.perPage, pages = Math.ceil(rows.length / per);
+  const usePager = !noPager && rows.length > 15;
+  S.page = Math.min(S.page, pages || 1);
+  const shown = usePager ? rows.slice((S.page - 1) * per, S.page * per) : rows;
+
+  $('#rows').innerHTML = shown.map(b => `<tr data-k="${b.key}" class="${b.m.imp ? '' : 'zero'}">
+      <td class="key">${b.link ? `<a href="#" data-drill="${b.key}" title="Hourly breakdown">${b.label}</a><span class="wd">${b.sub}</span>` : esc(b.label)}</td>
+      ${COLS.map(c => `<td class="num ${c.k === S.metric ? 'sel' : ''}">${fmt(b.m[c.k], c.fmt)}</td>`).join('')}</tr>`).join('');
+  $('#foot').innerHTML =
+    `<tr><td>Total</td>${COLS.map(c => `<td class="num">${fmt(tot[c.k], c.fmt)}</td>`).join('')}</tr>` +
+    (bks.length > 1 ? `<tr><td>Average (${bks.length} ${v.avg})</td>${COLS.map(c => `<td class="num">${fmt(avg[c.k], c.fmt)}</td>`).join('')}</tr>` : '');
+  pagerFoot(rows.length, per, pages, usePager);
+}
+function pagerFoot(n, per, pages, usePager) {
+  const el = $('#pagerFoot');
+  if (!(usePager || (S.view === 'week' && n > 4))) { el.innerHTML = `<span>${n} ${VIEW[S.view].avg.toLowerCase()}</span>`; return; }
+  const from = (S.page - 1) * per + 1, to = Math.min(n, S.page * per);
+  const list = Array.from({ length: pages }, (_, i) => i + 1).filter(p => pages <= 9 || Math.abs(p - S.page) < 4 || p === 1 || p === pages);
+  el.innerHTML = `<span class="is-flex is-align-items-center is-gap-2">${S.view === 'day' ? `Items per page <span class="select is-small"><select id="perPage">${[15, 30, 45, 60].map(x => `<option ${x === S.perPage ? 'selected' : ''}>${x}</option>`).join('')}</select></span>` : ''}
+    <span><em>${from}</em>-<em>${to}</em> of <em>${n}</em></span></span>
+    <nav class="pagination is-small is-rounded" role="navigation" aria-label="pagination"><ul class="pagination-list">${list.map((p, i) =>
+      (i && p - list[i - 1] > 1 ? '<li><span class="pagination-ellipsis">&hellip;</span></li>' : '') +
+      `<li><button class="pagination-link ${p === S.page ? 'is-current' : ''}" data-page="${p}" ${p === S.page ? 'aria-current="page"' : ''}>${p}</button></li>`).join('')}</ul></nav>`;
+  const pp = $('#perPage'); if (pp) pp.onchange = e => { S.perPage = +e.target.value; S.page = 1; render(); };
+}
+
+/* ---------- Events ---------- */
+$('#preset').onchange = e => setPreset(e.target.value);
+['#pStart', '#pEnd'].forEach(s => $(s).oninput = () => { $('#preset').value = 'specific'; $('#applyBtn').hidden = false; });
+$('#applyBtn').onclick = () => {
+  let a = Date.parse($('#pStart').value), b = Date.parse($('#pEnd').value);
+  if (isNaN(a) || isNaN(b)) return; if (a > b) [a, b] = [b, a];
+  S.start = Math.max(a, START); S.end = Math.min(b, TODAY); S.preset = 'specific'; S.page = 1; S.hourDay = null; $('#applyBtn').hidden = true; render();
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view],[data-metric],[data-sort],[data-page],[data-drill],[data-adv]');
+  if (t?.dataset.view) { S.view = t.dataset.view; S.listorder = null; S.page = 1; S.hourDay = null; render(); }
+  else if (t?.dataset.metric) { S.metric = t.dataset.metric; render(); }
+  else if (t?.dataset.sort) { const k = t.dataset.sort; if (S.listorder === k) S.dir = -S.dir; else { S.listorder = k; S.dir = k === 'key' ? 1 : -1; } render(); }
+  else if (t?.dataset.page) { S.page = +t.dataset.page; render(); }
+  else if (t?.dataset.drill) { e.preventDefault(); drill(+t.dataset.drill); }
+  else if (t?.dataset.adv) { e.preventDefault(); S.adv = +t.dataset.adv; App.closeMenus(); render(); }
+});
+function drill(t) {
+  // Same as today's date link: period_preset=specific, period_start=period_end=day, statsBreakdown=hour
+  S.view = 'hour'; S.hourDay = null; S.preset = 'specific'; S.start = S.end = t; S.listorder = null; S.page = 1;
+  $('#preset').value = 'specific'; $('#pStart').value = iso(t); $('#pEnd').value = iso(t);
+  render(); App.toast(`Hourly breakdown for ${dmy(t)}`, 'info');
+}
+function bindChart() {
+  $('#chart').addEventListener('mousemove', e => { const h = e.target.closest('.hit'); hover(h ? +h.dataset.i : null); });
+  $('#chart').addEventListener('mouseleave', () => hover(null));
+  $('#chart').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h && S.view === 'day') drill(CH.bks[+h.dataset.i].key); });
+}
+bindChart();
+$('#exportBtn').onclick = () => App.toast('Your Excel export is being generated and will download shortly.');
+$('#entList').innerHTML = '<div class="dropdown-item"><p class="menu-label mb-2">Advertisers</p><input class="input is-small" type="search" placeholder="Filter…" aria-label="Filter advertisers"></div>' +
+  ADVS.map((a, i) => `<a href="#" class="dropdown-item" data-adv="${i}">${esc(a[0])}</a>`).join('');
+new ResizeObserver(() => { if ($('#chart') && CH) render(); }).observe($('#chartCard'));
+
+/* Mockup panel */
+$('#mReq').onchange = e => { COLS = e.target.checked ? [COLS_EXTRA_FIRST, ...COLS_DEFAULT, COLS_EXTRA_LAST] : COLS_DEFAULT; render(); };
+$('#mEmpty').onchange = e => { S.empty = e.target.checked; render(); };
+document.addEventListener('rtlchange', render);
+
+setPreset('last_7_days');
+</script>
+</body>
+</html>

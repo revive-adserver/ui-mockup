@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Login · Revive Adserver (Bulma mockup)</title>
+<link rel="stylesheet" href="vendor/bulma.min.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<style>
+  .login-hero { background: var(--app-bg); }
+  .login-box { width: 100%; max-width: 400px; margin: 0 auto; padding: 2rem; }
+  .brand { display: flex; justify-content: center; align-items: center; height: 32px; margin-bottom: 1.5rem; }
+  .brand img { height: 22px; }
+  .brand-name { font-size: 1.15rem; font-weight: 700; color: var(--bulma-text-strong); }
+  .login-box .title { text-align: center; }
+  .login-box .subtitle { text-align: center; color: var(--bulma-text-weak); }
+  .pw-toggle { pointer-events: auto !important; cursor: pointer; border: 0; background: none; color: var(--bulma-text-weak) !important; }
+  .pw-toggle:hover { color: var(--bulma-text-strong) !important; }
+  .control.has-icons-right .input { padding-inline-end: 2.5em; }
+  #capsWarn { visibility: hidden; }
+  #capsWarn.on { visibility: visible; }
+  .login-wrap { position: relative; }
+  .login-wrap > .note { position: absolute; inset-inline-start: -30px; top: 6px; }
+  .notes-list { max-width: 720px; margin-inline: auto; }
+</style>
+</head>
+<body>
+
+<section class="hero is-fullheight login-hero">
+  <div class="hero-body">
+    <div class="container">
+      <div class="login-wrap" style="max-width:400px;margin:0 auto">
+        <span class="note" title="1">1</span>
+        <div class="box login-box">
+
+          <div class="brand" id="brand">
+            <!-- Default: product logo. Custom branding replaces this with $logoFileUrl or $applicationName -->
+            <img src="logo.png" alt="Revive Adserver" id="brandLogo">
+            <span class="brand-name" id="brandName" hidden>Acme Ad Platform</span>
+          </div>
+
+          <!-- ============ LOGIN VIEW (login.html) ============ -->
+          <section id="viewLogin">
+            <h1 class="title is-4 mb-2">Welcome to <span class="appName">Revive Adserver</span></h1>
+            <p class="subtitle is-6 mb-5">Enter your username and password to log in</p>
+
+            <div class="notification is-danger is-light" role="alert" id="loginError" hidden>
+              <span class="note" title="2">2</span><span id="loginErrorText">The username and/or password were not correct. Please try again.</span>
+            </div>
+
+            <form id="loginForm" method="post" action="index.php" novalidate>
+              <!-- unchanged: <input type="hidden" name="oa_cookiecheck" value="{$sessionID}"> -->
+              <div class="field">
+                <label class="label" for="username">Username</label>
+                <div class="control">
+                  <input class="input" type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="password">Password</label>
+                <div class="control has-icons-right">
+                  <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+                  <button type="button" class="icon is-right pw-toggle" id="pwToggle" aria-label="Show password" aria-pressed="false"></button>
+                </div>
+                <p class="help has-text-warning-dark" id="capsWarn" role="status">Caps Lock is on</p>
+              </div>
+
+              <div class="field mt-4">
+                <div class="control">
+                  <button type="submit" class="button is-primary is-fullwidth" id="loginBtn" name="login"><span class="note" title="3">3</span>Login</button>
+                </div>
+              </div>
+            </form>
+
+            <hr>
+            <p class="has-text-centered is-size-7"><a href="#" data-goto="recover">Request a password reset email</a></p>
+          </section>
+
+          <!-- ============ PASSWORD RESET VIEW (password-recovery.php) ============ -->
+          <section id="viewRecover" hidden>
+            <h1 class="title is-4 mb-2"><span class="note" title="4">4</span>Password reset</h1>
+            <p class="subtitle is-6 mb-5">Enter your email address below to receive a password reset email</p>
+
+            <div class="notification is-success is-light" role="status" id="recoverSent" hidden>
+              If the address is registered, a password reset email has been sent.
+            </div>
+
+            <form id="recoverForm" novalidate>
+              <div class="field">
+                <label class="label" for="email">Email address</label>
+                <div class="control"><input class="input" type="email" id="email" name="email" autocomplete="email" required></div>
+              </div>
+              <div class="field mt-4"><div class="control"><button type="submit" class="button is-primary is-fullwidth">Proceed</button></div></div>
+            </form>
+
+            <hr>
+            <p class="has-text-centered is-size-7"><a href="#" data-goto="login">&larr; Back to login</a></p>
+          </section>
+        </div>
+      </div>
+
+      <div class="notes-list">
+        <article class="message is-warning">
+          <div class="message-header"><p>Annotations — mapping to the current implementation</p></div>
+          <div class="message-body content">
+            <ol>
+              <li><b>Branding.</b> Honours the existing custom-branding options in <code>layout/branding.html</code>: <code>$logoFileUrl</code> (custom logo), <code>$applicationName</code> (text name, also used in "Welcome to …"), otherwise the product logo. Toggle "Custom branding" to preview.</li>
+              <li><b>Messages.</b> Single slot for <code>$message</code>, as today, as a Bulma <code>notification is-danger is-light</code>. Real strings: <code>strUsernameOrPasswordWrong</code>, <code>strEnterBoth</code>, <code>strSessionIDNotMatch</code>. Rendered with <code>role="alert"</code> so screen readers announce it. Inline required-field check is client-side only and mirrors <code>strEnterBoth</code>; server stays authoritative.</li>
+              <li><b>Same form contract.</b> Same field names (<code>username</code>, <code>password</code>, <code>login</code>), same hidden <code>oa_cookiecheck</code>, same <code>autocomplete</code> hints — the auth backend does not change. Added: show-password toggle, Caps Lock hint, busy state (Bulma's <code>is-loading</code>) to prevent double submit. Deliberately <i>not</i> added: "remember me", email login, SSO — none exist in Revive today.</li>
+              <li><b>Password reset.</b> Existing <code>password-recovery.php</code> flow (<code>strPwdRecEnterEmail</code>) restyled in the same box, so the two screens feel like one place. Shown here as a client-side switch only for the mockup; in reality it stays a separate page. The confirmation text should stay non-committal (doesn't reveal whether an email is registered) — worth checking what the current page prints.</li>
+            </ol>
+            <p>Also: responsive, RTL-safe (try the RTL toggle; Revive ships RTL languages via <code>$phpAds_TextDirection</code>), no external fonts/CDNs — Bulma is vendored in <code>vendor/</code>.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label for="mState">Message</label>
+  <select id="mState">
+    <option value="">None</option>
+    <option value="wrong">Wrong credentials (strUsernameOrPasswordWrong)</option>
+    <option value="both">Missing field (strEnterBoth)</option>
+    <option value="cookie">Session cookie (strSessionIDNotMatch)</option>
+  </select>
+  <label><input type="checkbox" id="mBrand"> Custom branding ($applicationName)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <div class="is-flex is-align-items-center is-justify-content-space-between my-1">Theme <span data-theme-switch></span></div>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Submit the form (try admin / admin) or click "Request a password reset" to see other states.</div>
+  <div class="flavour"><a href="../login.html">Original</a> · <a href="../tailwind/login.html">Tailwind</a> · <a href="../tabler/login.html">Tabler</a></div>
+</div>
+
+<script>
+const msgs = {
+  wrong: "The username and/or password were not correct. Please try again.",
+  both: "Please enter both your username and password",
+  cookie: "Session cookie error, please log in again"
+};
+const invalid = (s, on) => { $(s).classList.toggle('is-danger', on); on ? $(s).setAttribute('aria-invalid', 'true') : $(s).removeAttribute('aria-invalid'); };
+function showError(key) {
+  const box = $('#loginError');
+  if (!key) { box.hidden = true; ['#username', '#password'].forEach(s => invalid(s, false)); return; }
+  $('#loginErrorText').textContent = msgs[key];
+  box.hidden = false;
+  if (key === 'wrong') invalid('#password', true);
+}
+$('#mState').onchange = e => showError(e.target.value);
+
+const setPwIcon = show => $('#pwToggle').innerHTML = svg(show ? 'eyeOff' : 'eye', 'aria-hidden="true"');
+setPwIcon(false);
+$('#pwToggle').onclick = () => {
+  const p = $('#password'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  setPwIcon(show);
+  $('#pwToggle').setAttribute('aria-pressed', show);
+  $('#pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('#password').addEventListener('keyup', e => $('#capsWarn').classList.toggle('on', e.getModifierState && e.getModifierState('CapsLock')));
+
+$('#loginForm').onsubmit = e => {
+  e.preventDefault();
+  const u = $('#username').value.trim(), p = $('#password').value;
+  if (!u || !p) {
+    showError('both');
+    invalid('#username', !u); invalid('#password', !p);
+    (!u ? $('#username') : $('#password')).focus();
+    return;
+  }
+  const b = $('#loginBtn'); b.classList.add('is-loading'); b.disabled = true;
+  setTimeout(() => {
+    b.classList.remove('is-loading'); b.disabled = false;
+    if (u === 'admin' && p === 'admin') { location.href = 'advertisers.html'; return; }
+    showError('wrong'); $('#password').value = ''; $('#password').focus();
+  }, 700);
+};
+['#username', '#password'].forEach(s => $(s).addEventListener('input', () => invalid(s, false)));
+
+$$('[data-goto]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  const r = a.dataset.goto === 'recover';
+  $('#viewLogin').hidden = r; $('#viewRecover').hidden = !r;
+  $('#recoverSent').hidden = true;
+  (r ? $('#email') : $('#username')).focus();
+});
+$('#recoverForm').onsubmit = e => { e.preventDefault(); $('#recoverSent').hidden = false; };
+
+$('#mBrand').onchange = e => {
+  const on = e.target.checked;
+  $('#brandLogo').hidden = on; $('#brandName').hidden = !on;
+  $$('.appName').forEach(n => n.textContent = on ? 'Acme Ad Platform' : 'Revive Adserver');
+};
+
+$('#username').focus(); // replaces login_focus()
+</script>
+</body>
+</html>

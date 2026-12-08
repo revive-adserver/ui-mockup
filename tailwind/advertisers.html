@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertisers · Revive Adserver (Tailwind mockup)</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body class="bg-base-200 min-h-screen" data-tab="inventory" data-side="advertisers">
+<nav id="appNav"></nav>
+<div class="drawer lg:drawer-open app-drawer">
+  <input id="navDrawer" type="checkbox" class="drawer-toggle">
+  <main class="drawer-content min-w-0 p-4 pb-40 lg:p-7 lg:pb-24" id="main">
+    <div class="max-w-[1240px]">
+
+      <div class="flex flex-wrap items-center gap-3 mb-5">
+        <h1 class="text-2xl font-bold flex items-center gap-2"><span class="note" title="1">1</span>Advertisers <span class="badge badge-soft" id="totalCount">0</span></h1>
+        <a class="btn btn-primary ms-auto" href="advertiser-edit.html?new=1" id="addBtn"></a>
+      </div>
+
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-base-300 min-h-14 group" id="toolbar">
+          <div class="filters flex flex-wrap items-center gap-2 group-[.has-selection]:hidden">
+            <span class="note" title="2">2</span>
+            <span class="text-xs font-semibold text-base-content/60" id="showLbl">Show</span>
+            <div class="join" role="group" aria-labelledby="showLbl" id="seg">
+              <button type="button" class="btn btn-sm join-item" data-filter="0">All advertisers</button>
+              <button type="button" class="btn btn-sm join-item" data-filter="1">Active advertisers</button>
+            </div>
+            <span class="text-xs text-base-content/60" id="hiddenNote" hidden></span>
+          </div>
+
+          <div class="hidden items-center gap-2 group-[.has-selection]:flex" role="region" aria-live="polite">
+            <span class="note" title="3">3</span>
+            <span class="badge badge-primary badge-soft" id="selCount">0 selected</span>
+            <button class="btn btn-sm btn-error btn-outline" id="bulkDelete"></button>
+            <button class="btn btn-sm btn-ghost" id="clearSel">Clear selection</button>
+          </div>
+
+          <div class="ms-auto flex items-center gap-1 text-sm text-base-content/60" id="pagerTop"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="col-check w-10"><input type="checkbox" class="checkbox checkbox-sm" id="checkAll" aria-label="Select all advertisers on this page"></th>
+                <th data-col="name"><span class="note" title="4">4</span><button class="sort" data-sort="name">Name <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 5l4 5H6z"/></svg></button></th>
+                <th data-col="updated" class="w-44 max-md:hidden"><button class="sort" data-sort="updated">Updated <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 5l4 5H6z"/></svg></button></th>
+                <th class="w-px"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-t border-base-300 text-sm text-base-content/60" id="foot"></div>
+      </div>
+
+      <div class="notes-list mt-6">
+        <div class="rounded-box border border-warning/50 bg-warning/10 p-4 text-sm">
+          <h3 class="font-semibold mb-2">Annotations — mapping to the current implementation</h3>
+          <ol class="list-decimal ps-5 space-y-1.5">
+            <li><b>Page header.</b> Title from the existing <code>InventoryPageHeaderModelBuilder</code> ("Advertisers"). The count badge is <code>$aCount.advertisers</code>, already computed by <code>advertiser-index.php</code>. "Add new advertiser" (<code>strAddClient</code> → <code>advertiser-edit.php</code>) is promoted from a small toolbar link to the page's primary action.</li>
+            <li><b>Show filter.</b> Same two options as the current dropdown (<code>strAllAdvertisers</code> / <code>strActiveAdvertisers</code>, i.e. <code>hideinactive=0|1</code>, persisted in the session prefs), as a daisyUI <code>join</code> button group since there are only two. The "N inactive advertisers hidden" counter is <code>$aCount.advertisers_hidden</code>; today it is only visible when the list is empty — showing it always avoids "where did my advertiser go?".</li>
+            <li><b>Bulk delete.</b> Only rendered when <code>$canDelete</code> (<code>OA_PERM_MANAGER_DELETE</code>) — toggle it in the mockup panel. The toolbar swaps to a selection bar, as the current <code>activeIfSelected</code> behaviour does. The browser <code>confirm()</code> becomes a native <code>&lt;dialog&gt;</code> styled as a daisyUI <code>modal</code>, listing the names, still honouring the <i>warningBeforeDelete</i> preference, still calling <code>advertiser-delete.php?clientid=1,2,3</code> with the session token. Result appears as a toast using the existing notification queue strings (<code>strAdvertiserHasBeenDeleted</code> / <code>strAdvertisersHaveBeenDeleted</code>).</li>
+            <li><b>Columns.</b> Exactly the existing ones: Name (link to <code>advertiser-edit.php</code>), the optional <code>[ID]</code> when the <i>ui_show_entity_id</i> preference is on, Updated (sortable, server-side <code>listorder</code>/<code>orderdirection</code>), and the two row actions "Add new campaign" and "Campaigns". The "Inactive" badge is derived from the same <code>getActiveAdvertiserIds()</code> call the filter already uses — the only addition, and optional.</li>
+            <li><b>Pagination.</b> Same pager (100 per page, <code>OX_buildPager</code>), same summary format ("1-100 of 243 advertisers"), with top compact controls and a daisyUI <code>join</code> of page buttons at the bottom.</li>
+            <li><b>Navigation.</b> Main tabs = <code>$aMainTabNav</code> for a Manager (Home is conditional on the dashboard setting) in a daisyUI <code>navbar</code> with <code>tabs</code>; sidebar = <code>$aLeftMenuNav</code> for Inventory as a daisyUI <code>menu</code> (Direct Selection and User Access are conditional too). The "Working as" account switcher, search (<code>admin-search.php</code>), Help and Logout keep their place in the header but are grouped into two <code>&lt;details&gt;</code> dropdowns. On narrow screens the sidebar becomes a daisyUI <code>drawer</code> (a checkbox, no JS).</li>
+          </ol>
+          <p class="mt-3"><b>Not invented on purpose:</b> no KPI cards, spend/CTR figures, avatars/logos per advertiser, tags, client-side search box, or inline editing — none of these exist in Revive today. See <code>README.md</code> for candidates worth discussing later.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="drawer-side z-40"><label for="navDrawer" class="drawer-overlay" aria-label="Close navigation"></label><aside id="appSide"></aside></div>
+</div>
+
+<dialog class="modal" id="modal" aria-labelledby="mTitle">
+  <div class="modal-box max-w-md">
+    <h3 class="text-lg font-bold" id="mTitle">Delete advertisers?</h3>
+    <p class="py-2">Do you really want to delete the selected advertisers?</p>
+    <ul class="list-disc ps-5 max-h-48 overflow-auto" id="mList"></ul>
+    <p class="text-sm text-base-content/60 mt-2">All their campaigns, banners and trackers will be deleted as well.</p>
+    <form method="dialog" class="modal-action">
+      <button class="btn" id="mCancel" value="cancel">Cancel</button>
+      <button class="btn btn-error" value="confirm">Delete</button>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label for="mData">Data set</label>
+  <select id="mData">
+    <option value="small">14 advertisers</option>
+    <option value="large">243 advertisers (pager)</option>
+    <option value="empty">No advertisers</option>
+  </select>
+  <label><input type="checkbox" id="mDelete" checked> Can delete ($canDelete)</label>
+  <label><input type="checkbox" id="mIds" checked> Show entity IDs (preference)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="flavour"><a href="../advertisers.html">Original</a> · <a href="../bulma/advertisers.html">Bulma</a> · <a href="../tabler/advertisers.html">Tabler</a></div>
+</div>
+
+<script>
+/* ---------- Mock data (fictitious names) ---------- */
+const base = ["Acme Outdoor Gear","Bluefin Travel","Brightside Dental","Cedar & Co. Furniture","Contoso Advertising","Driftwood Coffee Roasters","Fabrikam Motors","Greenleaf Organic Market","Harbor City Bank","Lumen Electronics","Northwind Traders","Orchid Fashion House","Pinecrest Real Estate","Tailspin Toys"];
+const extra = ["Alpine","Apex","Atlas","Aurora","Beacon","Birch","Cobalt","Crescent","Delta","Ember","Falcon","Granite","Horizon","Ivory","Juniper","Keystone","Lighthouse","Maple","Meridian","Nimbus","Oakridge","Onyx","Pioneer","Quartz","Redwood","Sable","Sierra","Summit","Terra","Vertex"];
+const kinds = ["Bakery","Fitness","Insurance","Logistics","Pharmacy","Studios","Telecom","Wines"];
+function mkDate(i) {
+  const d = new Date(Date.UTC(2026, 11, 8, 15, 32, 10) - i * 37 * 3600e3 - (i * 7919 % 3600) * 1e3);
+  const p = n => String(n).padStart(2, '0');
+  return { ts: +d, txt: `${p(d.getUTCDate())}-${p(d.getUTCMonth()+1)}-${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}` };
+}
+function dataset(kind) {
+  if (kind === 'empty') return [];
+  let names = base.slice();
+  if (kind === 'large') { for (const e of extra) for (const k of kinds) names.push(`${e} ${k}`); names = names.slice(0, 243); }
+  return names.map((n, i) => ({ id: 3 + i * 3, name: n, upd: mkDate((i * 13) % names.length), active: (i * 7) % 5 !== 0 }));
+}
+
+/* ---------- State (mirrors server-side params) ---------- */
+const S = { data: dataset('small'), hideinactive: 0, listorder: 'name', orderdirection: 'up', page: 1, perPage: 100, sel: new Set(), canDelete: true, showIds: true };
+
+function visible() {
+  let v = S.hideinactive ? S.data.filter(a => a.active) : S.data.slice();
+  const dir = S.orderdirection === 'up' ? 1 : -1;
+  v.sort((a, b) => S.listorder === 'updated' ? (a.upd.ts - b.upd.ts) * dir : a.name.localeCompare(b.name) * dir);
+  return v;
+}
+const chevL = '<svg class="rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>';
+const chevR = '<svg class="rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
+
+$('#addBtn').innerHTML = `${icon('plus')}Add new advertiser`;
+$('#bulkDelete').innerHTML = `${icon('trash')}Delete`;
+
+function pagination(pages) {
+  const list = [];
+  for (let p = 1; p <= pages; p++) {
+    if (pages > 7 && p !== 1 && p !== pages && Math.abs(p - S.page) > 1) { if (list[list.length - 1] !== '…') list.push('…'); continue; }
+    list.push(p);
+  }
+  return `<nav class="join" aria-label="pagination">
+    <button class="join-item btn btn-sm" data-page="${S.page - 1}" ${S.page === 1 ? 'disabled' : ''}>Previous</button>
+    ${list.map(p => p === '…' ? '<button class="join-item btn btn-sm btn-disabled" tabindex="-1">…</button>' :
+      `<button class="join-item btn btn-sm ${p === S.page ? 'btn-active btn-primary' : ''}" data-page="${p}" ${p === S.page ? 'aria-current="page"' : ''} aria-label="Page ${p}">${p}</button>`).join('')}
+    <button class="join-item btn btn-sm" data-page="${S.page + 1}" ${S.page === pages ? 'disabled' : ''}>Next</button>
+  </nav>`;
+}
+
+function render() {
+  const all = visible(), total = all.length, pages = Math.max(1, Math.ceil(total / S.perPage));
+  S.page = Math.min(S.page, pages);
+  const from = (S.page - 1) * S.perPage, rows = all.slice(from, from + S.perPage);
+  const hidden = S.data.length - total;
+
+  $('#totalCount').textContent = S.data.length;
+  $$('#seg button').forEach(b => {
+    const on = +b.dataset.filter === S.hideinactive;
+    b.classList.toggle('btn-primary', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const hn = $('#hiddenNote');
+  hn.hidden = !(S.hideinactive && hidden);
+  hn.innerHTML = `${hidden} inactive advertiser(s) hidden · <a href="#" class="link" data-showall>Show all</a>`;
+
+  $$('thead th[data-col]').forEach(th => {
+    const on = th.dataset.col === S.listorder;
+    th.toggleAttribute('aria-sort', on);
+    if (on) th.setAttribute('aria-sort', S.orderdirection === 'up' ? 'ascending' : 'descending');
+  });
+  $$('.col-check').forEach(c => c.hidden = !S.canDelete);
+
+  const tb = $('#rows');
+  if (!rows.length) {
+    const msg = S.hideinactive && hidden
+      ? `<h2 class="text-lg font-semibold">No active advertisers</h2><p class="text-base-content/60 my-2">${hidden} inactive advertiser(s) hidden.</p><button class="btn" data-showall>Show all advertisers</button>`
+      : `<h2 class="text-lg font-semibold">No advertisers yet</h2><p class="text-base-content/60 my-2 max-w-md mx-auto">There are currently no advertisers defined. To create a campaign, add a new advertiser first.</p><a class="btn btn-primary" href="advertiser-edit.html?new=1">${icon('plus')}Add new advertiser</a>`;
+    tb.innerHTML = `<tr><td colspan="4"><div class="text-center py-12"><div class="inline-grid place-items-center size-14 rounded-full bg-primary/10 text-primary mb-3">${icon('advertisers', 'size-7')}</div>${msg}</div></td></tr>`;
+  } else {
+    tb.innerHTML = rows.map(a => `
+      <tr class="hover:bg-base-200/60 ${S.sel.has(a.id) ? 'bg-primary/10' : ''}">
+        <td class="col-check" ${S.canDelete ? '' : 'hidden'}><input type="checkbox" class="checkbox checkbox-sm" value="${a.id}" ${S.sel.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.name)}"></td>
+        <td>
+          <div class="flex items-center gap-2">${icon('advertisers', 'size-4 opacity-50')}<a class="link link-hover link-primary font-semibold" href="advertiser-edit.html"><bdi>${esc(a.name)}</bdi></a>${S.showIds ? `<span class="text-xs text-base-content/50 tabular-nums" title="Advertiser ID: ${a.id}">[${a.id}]</span>` : ''}${a.active ? '' : '<span class="badge badge-sm badge-ghost" title="No running or awaiting campaigns with active banners">Inactive</span>'}</div>
+        </td>
+        <td class="text-base-content/60 tabular-nums whitespace-nowrap max-md:hidden">${a.upd.txt}</td>
+        <td class="whitespace-nowrap text-end">
+          <a class="btn btn-ghost btn-xs" href="#" title="Add new campaign">${icon('plus', 'size-3.5')}<span class="max-md:hidden">Add new campaign</span></a>
+          <a class="btn btn-ghost btn-xs" href="#" title="Campaigns">${icon('campaigns', 'size-3.5')}<span class="max-md:hidden">Campaigns</span></a>
+        </td>
+      </tr>`).join('');
+  }
+
+  const ids = rows.map(r => r.id), nSel = ids.filter(i => S.sel.has(i)).length;
+  $('#checkAll').checked = ids.length && nSel === ids.length;
+  $('#checkAll').indeterminate = nSel > 0 && nSel < ids.length;
+  $('#toolbar').classList.toggle('has-selection', S.sel.size > 0);
+  $('#selCount').textContent = `${S.sel.size} selected`;
+
+  // Pager (only when more than one page, like today)
+  const em = s => `<b class="font-semibold text-base-content">${s}</b>`;
+  const summary = total ? `${em(from + 1)}-${em(from + rows.length)} of ${em(total + ' advertisers')}` : '';
+  if (pages > 1) {
+    $('#pagerTop').innerHTML = `<span class="mx-2">${summary}</span>
+      <button class="btn btn-ghost btn-sm btn-square" data-page="${S.page - 1}" ${S.page === 1 ? 'disabled' : ''} aria-label="Previous page"><span class="icon size-4">${chevL}</span></button>
+      <button class="btn btn-ghost btn-sm btn-square" data-page="${S.page + 1}" ${S.page === pages ? 'disabled' : ''} aria-label="Next page"><span class="icon size-4">${chevR}</span></button>`;
+    $('#foot').hidden = false;
+    $('#foot').innerHTML = `<span>${summary}</span>${pagination(pages)}`;
+  } else {
+    $('#pagerTop').innerHTML = total ? `<span>${total} advertiser${total === 1 ? '' : 's'}</span>` : '';
+    $('#foot').hidden = true;
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-filter],[data-sort],[data-page],[data-showall]');
+  if (!t || t.disabled) return;
+  if (t.dataset.filter !== undefined) { S.hideinactive = +t.dataset.filter; S.page = 1; S.sel.clear(); render(); }
+  else if (t.dataset.sort) {
+    if (S.listorder === t.dataset.sort) S.orderdirection = S.orderdirection === 'up' ? 'down' : 'up';
+    else { S.listorder = t.dataset.sort; S.orderdirection = 'up'; }
+    render();
+  }
+  else if (t.dataset.page) { S.page = +t.dataset.page; render(); window.scrollTo({ top: 0 }); }
+  else if (t.hasAttribute('data-showall')) { e.preventDefault(); S.hideinactive = 0; render(); }
+});
+$('#rows').addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
+  const id = +e.target.value; e.target.checked ? S.sel.add(id) : S.sel.delete(id); render();
+});
+$('#checkAll').onchange = e => {
+  $$('#rows input[type=checkbox]').forEach(c => e.target.checked ? S.sel.add(+c.value) : S.sel.delete(+c.value));
+  render();
+};
+$('#clearSel').onclick = () => { S.sel.clear(); render(); };
+
+$('#bulkDelete').onclick = () => {
+  const names = S.data.filter(a => S.sel.has(a.id)).map(a => a.name);
+  $('#mTitle').textContent = names.length === 1 ? 'Delete advertiser?' : `Delete ${names.length} advertisers?`;
+  $('#mList').innerHTML = names.slice(0, 8).map(n => `<li><bdi>${esc(n)}</bdi></li>`).join('') + (names.length > 8 ? `<li>and ${names.length - 8} more…</li>` : '');
+  App.openModal('#modal'); $('#mCancel').focus();
+};
+/* <form method="dialog"> closes the dialog; returnValue says which button was pressed */
+$('#modal').addEventListener('close', () => {
+  if ($('#modal').returnValue !== 'confirm') return;
+  $('#modal').returnValue = '';
+  const gone = S.data.filter(a => S.sel.has(a.id));
+  S.data = S.data.filter(a => !S.sel.has(a.id)); S.sel.clear(); render();
+  App.toast(gone.length === 1 ? `Advertiser <b>${esc(gone[0].name)}</b> has been deleted` : 'All selected advertisers have been deleted');
+});
+
+/* Mockup panel */
+$('#mData').onchange = e => { S.data = dataset(e.target.value); S.sel.clear(); S.page = 1; render(); };
+$('#mDelete').onchange = e => { S.canDelete = e.target.checked; S.sel.clear(); render(); };
+$('#mIds').onchange = e => { S.showIds = e.target.checked; render(); };
+
+render();
+</script>
+</body>
+</html>

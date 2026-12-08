@@ -1,0 +1,161 @@
+/*
+ * Revive Adserver UI mockups: Bulma 1.0 flavour.
+ *
+ * Bulma does almost all of the work. This file only:
+ *   1. keeps Bulma's default theme (the brand-coloured variant can come back here later),
+ *   2. adds the app shell (navbar + side menu + content) that Bulma has no single component for,
+ *   3. adds the mockup-only bits: the yellow state panel, numbered notes and toasts.
+ */
+
+/* ---------- 1. Theme: plain Bulma defaults (no colour, size or font overrides) ---------- */
+:root {
+  --app-bg: var(--bulma-background);
+  --app-side-w: 228px;
+  --app-border: var(--bulma-border-weak);
+}
+html { background: var(--app-bg); }
+body { min-height: 100vh; }
+code { font-size: .86em; }
+.is-tabular { font-variant-numeric: tabular-nums; }
+.is-gap-1 { gap: .25rem; } .is-gap-2 { gap: .5rem; } .is-gap-3 { gap: .75rem; }
+.icon svg { width: 1.15em; height: 1.15em; }
+.icon.is-small svg { width: 1em; height: 1em; }
+[hidden] { display: none !important; }
+
+/* Transparent button for row actions and toolbars (Bulma's is-white stays white in the dark theme) */
+.button.is-plain { background: transparent; border-color: transparent; color: var(--bulma-text); }
+.button.is-plain:hover { background: var(--bulma-scheme-main-ter); }
+
+/* Dark theme: the logo has a dark wordmark. Stopgap until there's a light version of the logo. */
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] img[src$="logo.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); mix-blend-mode: screen; }
+.theme-switch .button { min-width: 2.25em; }
+
+/* Dark theme: Bulma's is-light variants keep a light background; use its soft/bold shades, which flip with the theme */
+[data-theme="dark"] :is(.notification, .tag, .button).is-primary.is-light { background-color: var(--bulma-primary-soft); color: var(--bulma-primary-bold); }
+[data-theme="dark"] :is(.notification, .tag, .button).is-link.is-light { background-color: var(--bulma-link-soft); color: var(--bulma-link-bold); }
+[data-theme="dark"] :is(.notification, .tag, .button).is-info.is-light { background-color: var(--bulma-info-soft); color: var(--bulma-info-bold); }
+[data-theme="dark"] :is(.notification, .tag, .button).is-success.is-light { background-color: var(--bulma-success-soft); color: var(--bulma-success-bold); }
+[data-theme="dark"] :is(.notification, .tag, .button).is-warning.is-light { background-color: var(--bulma-warning-soft); color: var(--bulma-warning-bold); }
+[data-theme="dark"] :is(.notification, .tag, .button).is-danger.is-light { background-color: var(--bulma-danger-soft); color: var(--bulma-danger-bold); }
+[data-theme="dark"] .help.has-text-warning-dark { color: var(--bulma-warning) !important; }
+
+/* ---------- 2. App shell ---------- */
+.app-navbar { border-bottom: 1px solid var(--app-border); position: sticky; top: 0; z-index: 30; }
+.app-navbar .navbar-brand .navbar-item img { max-height: 20px; }
+.app-navbar .navbar-brand { border-inline-end: 1px solid var(--app-border); margin-inline-end: .5rem; }
+.app-navbar .navbar-start > .navbar-item.is-tab.is-active { color: var(--bulma-link); }
+.app-navbar .navbar-search { width: 260px; }
+.app-navbar .navbar-search .input { padding-inline-end: 2.25rem; }
+.app-navbar .kbd {
+  position: absolute; inset-inline-end: .6rem; top: 50%; transform: translateY(-50%); z-index: 4;
+  font: 600 11px/1 var(--bulma-family-code); color: var(--bulma-text-weak);
+  border: 1px solid var(--app-border); border-radius: 4px; padding: 2px 5px; pointer-events: none;
+}
+.app-navbar .acct { line-height: 1.15; display: flex; flex-direction: column; }
+.app-navbar .acct small { font-size: 11px; color: var(--bulma-text-weak); }
+.app-navbar .acct b { font-weight: 600; }
+.app-navbar .navbar-dropdown { min-width: 260px; }
+.app-navbar .navbar-dropdown .acct-type { margin-inline-start: auto; }
+.app-navbar .navbar-dropdown .navbar-item { display: flex; gap: .5rem; align-items: center; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: hsl(var(--bulma-dark-h), var(--bulma-dark-s), var(--bulma-dark-l)); color: #fff; font-weight: 700; font-size: 12px;
+}
+
+.app-layout { display: flex; align-items: flex-start; min-height: calc(100vh - var(--bulma-navbar-height)); }
+.app-side {
+  width: var(--app-side-w); flex: none; position: sticky; top: var(--bulma-navbar-height);
+  height: calc(100vh - var(--bulma-navbar-height)); overflow-y: auto;
+  background: var(--bulma-scheme-main); border-inline-end: 1px solid var(--app-border); padding: 1rem .75rem;
+}
+.app-side .menu-list a { display: flex; align-items: center; gap: .6rem; }
+.app-side .menu-list a .icon { color: var(--bulma-text-weak); }
+.app-side .menu-list a.is-active .icon { color: inherit; }
+.app-side .menu-list ul { border-inline-start-color: var(--app-border); }
+.app-side hr { margin: .6rem .5rem; background: var(--app-border); height: 1px; }
+.app-main { flex: 1; min-width: 0; padding: 1.5rem 1.75rem 6rem; }
+.app-main > .container { max-width: 1240px; margin: 0; }
+
+/* Page header (title + count + actions) */
+.page-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.page-head .title { margin: 0 !important; display: flex; align-items: center; gap: .5rem; }
+.page-head .actions { margin-inline-start: auto; display: flex; gap: .5rem; flex-wrap: wrap; }
+.crumb { font-size: 12px; color: var(--bulma-text-weak); margin-bottom: .25rem; }
+.crumb a { color: inherit; } .crumb a:hover { color: var(--bulma-link); }
+
+/* Tables inside cards: flush to the card edge, sortable headers */
+.card > .table-container { margin: 0; }
+.card .table { background: transparent; }
+.table thead th { font-size: 12px; font-weight: 600; color: var(--bulma-text-weak); white-space: nowrap; background: var(--bulma-scheme-main-bis); }
+.table td, .table th { vertical-align: middle; }
+.table .is-check { width: 40px; }
+.table .num { text-align: end !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.sort svg { width: 10px; height: 10px; opacity: 0; transition: transform .15s; }
+.sort:hover svg { opacity: .5; }
+th[aria-sort] .sort { color: var(--bulma-text-strong); }
+th[aria-sort] .sort svg { opacity: 1; }
+th[aria-sort="descending"] .sort svg { transform: rotate(180deg); }
+.num .sort { flex-direction: row-reverse; }
+.card-foot-bar {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: space-between;
+  padding: .6rem 1rem; border-top: 1px solid var(--app-border); color: var(--bulma-text-weak); font-size: 13px;
+}
+.card-foot-bar .pagination { margin: 0 !important; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 3rem 1rem; }
+.empty-state .ill { width: 56px; height: 56px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--bulma-link-soft); color: var(--bulma-link); margin-bottom: .75rem; }
+.empty-state .ill svg { width: 26px; height: 26px; }
+.empty-state p { color: var(--bulma-text-weak); max-width: 440px; margin: .25rem auto 1rem; }
+
+/* Toasts */
+.toasts { position: fixed; bottom: 1rem; inset-inline-start: calc(var(--app-side-w) + 1rem); z-index: 60; display: flex; flex-direction: column; gap: .5rem; width: 380px; max-width: calc(100vw - 2rem); }
+.toasts .notification { margin: 0; box-shadow: 0 4px 16px rgba(16, 24, 40, .12); animation: toast-in .2s ease-out; padding: .8rem 2.5rem .8rem 1rem; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+/* Mobile: side menu becomes an off-canvas drawer opened by the navbar burger */
+@media (max-width: 1023px) {
+  .app-side { position: fixed; z-index: 29; inset-inline-start: 0; box-shadow: 0 16px 40px rgba(16, 24, 40, .18); transform: translateX(-100%); transition: transform .2s; }
+  [dir="rtl"] .app-side { transform: translateX(100%); }
+  body.nav-open .app-side { transform: none; }
+  .app-main { padding: 1rem 1rem 9rem; }
+  .toasts { inset-inline-start: 1rem; }
+  .app-navbar .navbar-search { width: auto; }
+}
+@media (min-width: 1024px) { .app-side .is-mobile-only { display: none; } }
+
+/* RTL: Bulma 1.0 uses logical properties for most components; patch what it doesn't */
+[dir="rtl"] .navbar-link:not(.is-arrowless)::after { left: auto; right: auto; inset-inline-end: 1.125em; }
+[dir="rtl"] .navbar-link:not(.is-arrowless) { padding-right: .75rem; padding-left: 2.5em; }
+[dir="rtl"] .select:not(.is-multiple):not(.is-loading)::after { right: auto; left: 1.125em; }
+[dir="rtl"] .select select:not([multiple]) { padding-right: calc(.75em - 1px); padding-left: 2.5em; }
+[dir="rtl"] .menu-list ul { border-left: 0; border-right: 1px solid var(--app-border); }
+[dir="rtl"] .breadcrumb li + li::before { content: "\005C"; }
+[dir="rtl"] .delete { margin-inline-start: auto; }
+
+/* ---------- 3. Mockup-only furniture ---------- */
+.mock-panel {
+  position: fixed; inset-inline-end: 1rem; bottom: 1rem; z-index: 1000; width: 280px;
+  padding: .75rem .9rem; background: #fffbe6; border: 1px dashed #c9a400; border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, .08); font-size: 12px; color: #4a3b00;
+}
+.mock-panel h4 { margin: 0 0 .5rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.mock-panel label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+.mock-panel select { font: inherit; width: 100%; margin: 2px 0 6px; }
+.mock-panel .hint { margin-top: .5rem; color: #7a6500; }
+.mock-panel .flavour { margin-top: .5rem; padding-top: .5rem; border-top: 1px dashed #e0c95a; }
+
+/* Numbered notes: inline badges that only show with "Show annotations" */
+.note {
+  display: none; vertical-align: middle;
+  width: 20px; height: 20px; border-radius: 50%; flex: none;
+  background: #c9a400; color: #fff; font: 700 11px/20px var(--bulma-family-primary); text-align: center;
+  box-shadow: 0 0 0 3px #fffbe6; cursor: help; margin-inline-end: .35rem;
+}
+body.show-notes .note { display: inline-block; }
+.notes-list { display: none; }
+body.show-notes .notes-list { display: block; margin-top: 1.5rem; }
+.notes-list .message-body { font-size: 13px; }
+.notes-list ol { margin-top: .25rem !important; }

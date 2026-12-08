@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertisers &amp; Campaigns · Statistics · Revive Adserver (Tabler mockup)</title>
+<link rel="stylesheet" href="vendor/tabler.min.css" id="tablerCss">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/tabler.min.js"></script>
+<script src="app.js"></script>
+</head>
+<body data-tab="stats" data-side="advcamp">
+<div class="page">
+  <aside id="appSide"></aside>
+  <div class="page-wrapper">
+    <header id="appNav"></header>
+
+    <div class="page-header d-print-none">
+      <div class="container-xl">
+        <div class="row g-2 align-items-center">
+          <div class="col"><h2 class="page-title"><span class="note" title="1">1</span>Advertisers &amp; Campaigns</h2></div>
+          <div class="col-auto ms-auto"><button class="btn" id="exportBtn" accesskey="e"></button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="container-xl">
+
+        <!-- ===== Period selector ===== -->
+        <form class="card card-body d-flex flex-row flex-wrap align-items-end gap-2 p-3 mb-3" id="periodForm" onsubmit="event.preventDefault()">
+          <span class="note align-self-center" title="2">2</span>
+          <div>
+            <label class="form-label small text-secondary mb-1" for="preset">Period</label>
+            <select class="form-select form-select-sm" style="width:11rem" id="preset" name="period_preset">
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="this_week">This week</option>
+              <option value="last_7_days" selected>Last 7 days</option>
+              <option value="last_week">Last week</option>
+              <option value="this_month">This month</option>
+              <option value="last_month">Last month</option>
+              <option value="all_stats">All statistics</option>
+              <option value="specific">Specific dates</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label small text-secondary mb-1" for="pStart">From</label>
+            <input class="form-control form-control-sm" style="width:10rem" type="date" id="pStart" name="period_start">
+          </div>
+          <span class="text-secondary pb-1">–</span>
+          <div>
+            <label class="form-label small text-secondary mb-1" for="pEnd"><span class="visually-hidden">to</span>&nbsp;</label>
+            <input class="form-control form-control-sm" style="width:10rem" type="date" id="pEnd" name="period_end">
+          </div>
+          <button class="btn btn-sm btn-primary" id="applyBtn" hidden>Apply</button>
+          <span class="ms-md-auto pb-1 small text-secondary" id="rangeText" style="font-variant-numeric:tabular-nums"></span>
+        </form>
+
+        <div class="alert alert-warning" role="status" id="tzWarn" hidden>
+          <div class="alert-icon"><span data-icon="warn"></span></div>
+          <div>Some of these statistics were logged in a non-UTC timezone, and may not be displayed in the correct timezone.</div>
+        </div>
+
+        <!-- ===== Totals ===== -->
+        <section class="row row-deck row-cards mb-3" id="tilesBox" aria-label="Totals for the selected period"></section>
+
+        <!-- ===== Tree table ===== -->
+        <div class="card" id="tableCard">
+          <div class="card-header flex-wrap gap-3">
+            <span class="note" title="4">4</span>
+            <label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="hideInactive"><span class="form-check-label">Hide inactive</span></label>
+            <span class="small text-secondary" id="hiddenNote" hidden></span>
+            <label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="hideParents"><span class="form-check-label">Hide parent advertisers</span></label>
+            <div class="ms-auto d-flex gap-1">
+              <button class="btn btn-sm btn-ghost-secondary" id="expandAll" accesskey="e"></button>
+              <button class="btn btn-sm btn-ghost-secondary" id="collapseAll" accesskey="c"></button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead><tr id="headRow"></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3 small text-secondary">
+            <span id="footSummary"></span>
+            <a href="#" title="Preferences › User Interface Preferences">Choose columns…</a>
+          </div>
+        </div>
+
+        <div class="notes-list mt-4">
+          <div class="card bg-yellow-lt">
+            <div class="card-body">
+              <h3 class="card-title">Annotations — mapping to the current implementation</h3>
+              <ol class="ps-3 mb-0">
+                <li><b>Page.</b> <code>stats.php</code> → <code>OA_Admin_Statistics_Delivery_Controller_GlobalAdvertiser</code>, rendered by <code>Delivery/themes/breakdown_by_entity.html</code>. Left menu is the Manager's Statistics section (<code>strClientsAndCampaigns</code>, <code>strAffiliatesAndZones</code>, <code>strGlobalHistory</code>, <code>strAdvancedReports</code>). "Export Statistics to Excel" is the same link (<code>plugin=advertiser:statshistory</code>), promoted to a button.</li>
+                <li><b>Period.</b> Same <code>period_preset</code> / <code>period_start</code> / <code>period_end</code> parameters and the same presets as <code>OA_Admin_DaySpan</code> (today … all_stats, specific). Picking a preset applies immediately and fills the dates; editing a date switches to "Specific dates" and shows Apply — replacing the small blue "go" arrow. The resolved range is spelled out on the right. The non-UTC timezone notice (<code>strWarningInaccurateStats</code>) keeps its place under the period.</li>
+                <li><b>Totals.</b> The existing <i>Total</i> row (<code>aTotal</code>), also shown as a row of Tabler's small stat cards (<code>subheader</code> + <code>h1</code>) so the headline numbers are visible without reading the table. Items follow the same visible columns and order as the table (the <code>ui_column_*</code> preferences and their ranks); no new metrics. Numbers use the existing formatting (<code>phpAds_formatNumber</code>; 2 decimals for money, <code>ui_percentage_decimals</code> for CTR).</li>
+                <li><b>Tree.</b> Same Advertiser → Campaign → Banner hierarchy, per-row expand/collapse (<code>expand=</code>/<code>collapse=</code>), Expand all / Collapse all (with their access keys), Hide inactive / Show All with the hidden count (<code>hiddenEntitiesText</code>), and the level switch (<code>startlevel</code>, "Hide/Show parent advertisers") as Bootstrap <code>form-switch</code>es. Names link to the entity's history page as today. Columns sortable via the same <code>listorder</code>/<code>orderdirection</code>. "Choose columns…" links to where columns are configured today (User Interface Preferences) — no new in-page column picker.</li>
+                <li><b>One proposal:</b> the thin bar under Impressions (a Tabler <code>progress progress-sm</code>) shows each row's share of its parent's impressions — pure presentation of numbers already on the row. Toggle it in the mockup panel to compare.</li>
+              </ol>
+              <p class="mt-3 mb-0"><b>Not added on purpose:</b> time-series charts, comparisons with a previous period, or spend/budget pacing. This screen has no per-day data today; a chart belongs on the <i>history</i> breakdown (<code>breakdown_by_date.html</code>) — see the history mockup.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label><input type="checkbox" id="mBars" checked> Share bars (proposal)</label>
+  <label><input type="checkbox" id="mReq"> Extra columns: Requests, Conversions</label>
+  <label><input type="checkbox" id="mWarn"> Non-UTC timezone notice</label>
+  <label><input type="checkbox" id="mEmpty"> No statistics for period</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="flavour"><a href="../stats.html">Original</a> · <a href="../bulma/stats.html">Bulma</a> · <a href="../tailwind/stats.html">Tailwind</a></div>
+</div>
+
+<script>
+$$('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+$('#exportBtn').innerHTML = `${icon('download')}Export Statistics to Excel`;
+$('#expandAll').innerHTML = `${icon('down')}Expand all`;
+$('#collapseAll').innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:scaleX(var(--flip,1))"><path d="M10 7l5 5-5 5"/></svg>Collapse all`;
+
+/* ---------- Columns (ui_column_* prefs, default set + optional) ---------- */
+const COLS_DEFAULT = [
+  { k: 'imp', name: 'Impressions', fmt: 'int' },
+  { k: 'clk', name: 'Clicks', fmt: 'int' },
+  { k: 'ctr', name: 'CTR', fmt: 'pct' },
+  { k: 'rev', name: 'Revenue', fmt: 'money' },
+  { k: 'ecpm', name: 'eCPM', fmt: 'money' },
+];
+const COLS_EXTRA = [{ k: 'req', name: 'Requests', fmt: 'int' }, { k: 'conv', name: 'Conversions', fmt: 'int' }];
+let COLS = COLS_DEFAULT;
+
+/* ---------- Mock data: fictitious advertisers, campaigns, banners ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const R = rng(42);
+const tree = [
+  ["Acme Outdoor Gear", 1, [["Winter Sale 2026", 1, ["Leaderboard 728x90", "Skyscraper 160x600", "MPU 300x250"]], ["Brand Awareness Q4", 1, ["Billboard 970x250", "Mobile 320x50"]]]],
+  ["Bluefin Travel", 1, [["Ski Holidays", 1, ["MPU 300x250", "Half page 300x600"]], ["Last Minute Deals", 0, ["Leaderboard 728x90"]]]],
+  ["Contoso Advertising", 1, [["House Ads", 1, ["Text ad", "MPU 300x250"]]]],
+  ["Driftwood Coffee Roasters", 0, [["Autumn Blend Launch", 0, ["MPU 300x250"]]]],
+  ["Fabrikam Motors", 1, [["New Model Launch", 1, ["Billboard 970x250", "Video pre-roll", "Leaderboard 728x90"]], ["Dealer Network", 1, ["MPU 300x250"]]]],
+  ["Harbor City Bank", 1, [["Mortgage Rates", 1, ["Leaderboard 728x90", "MPU 300x250"]], ["Savings Account", 0, ["Mobile 320x50"]]]],
+  ["Lumen Electronics", 1, [["Black Friday", 1, ["Billboard 970x250", "MPU 300x250", "Mobile 320x50"]]]],
+  ["Tailspin Toys", 1, [["Holiday Gift Guide", 1, ["Half page 300x600", "MPU 300x250"]]]],
+];
+let nid = 1;
+const data = tree.map(([name, act, camps]) => ({
+  id: nid++, type: 'a', name, active: !!act,
+  kids: camps.map(([cn, cact, bans]) => {
+    const cpm = +(0.8 + R() * 4).toFixed(2);
+    return { id: nid++, type: 'c', name: cn, active: !!(act && cact), kids: bans.map(bn => {
+      const imp = Math.round((act && cact ? 12000 : 1500) * (0.3 + R() * 3.2));
+      const clk = Math.round(imp * (0.0008 + R() * 0.006));
+      return { id: nid++, type: 'b', name: bn, active: !!(act && cact), base: { imp, clk, cpm, req: Math.round(imp * (1.02 + R() * .1)), conv: Math.round(clk * R() * .08) } };
+    })};
+  })
+}));
+
+/* ---------- State (mirrors the URL params of stats.php) ---------- */
+const S = { preset: 'last_7_days', start: null, end: null, hideInactive: false, startLevel: 0, expanded: new Set(), listorder: 'name', dir: 1, empty: false };
+data.slice(0, 2).forEach(a => S.expanded.add('a' + a.id));
+
+const TODAY = new Date(Date.UTC(2026, 11, 8));
+const DAY = 864e5;
+const iso = d => d.toISOString().slice(0, 10);
+const dmy = d => iso(d).split('-').reverse().join('-');
+function presetRange(p) {
+  const t = +TODAY, wd = (TODAY.getUTCDay() + 6) % 7; // week starts Monday (ui_week_start_day=1)
+  const m0 = Date.UTC(2026, 11, 1), lm0 = Date.UTC(2026, 10, 1), lm1 = Date.UTC(2026, 10, 30);
+  return ({
+    today: [t, t], yesterday: [t - DAY, t - DAY], this_week: [t - wd * DAY, t],
+    last_7_days: [t - 6 * DAY, t], last_week: [t - (wd + 7) * DAY, t - (wd + 1) * DAY],
+    this_month: [m0, t], last_month: [lm0, lm1], all_stats: [Date.UTC(2024, 2, 4), t]
+  })[p];
+}
+function setPreset(p) {
+  S.preset = p;
+  if (p !== 'specific') { const [a, b] = presetRange(p); S.start = new Date(a); S.end = new Date(b); }
+  $('#preset').value = p;
+  $('#pStart').value = iso(S.start); $('#pEnd').value = iso(S.end);
+  $('#applyBtn').hidden = true;
+  render();
+}
+const days = () => Math.round((S.end - S.start) / DAY) + 1;
+
+/* ---------- Metrics ---------- */
+function metrics(n) {
+  if (n.base) {
+    const f = days() * (S.preset === 'today' ? 0.55 : 1);
+    const imp = Math.round(n.base.imp * f), clk = Math.round(n.base.clk * f), rev = imp / 1000 * n.base.cpm;
+    return { imp, clk, rev, req: Math.round(n.base.req * f), conv: Math.round(n.base.conv * f) };
+  }
+  const m = { imp: 0, clk: 0, rev: 0, req: 0, conv: 0 };
+  visibleKids(n).forEach(k => { const x = metrics(k); for (const i in m) m[i] += x[i]; });
+  return m;
+}
+const derive = m => ({ ...m, ctr: m.imp ? m.clk / m.imp : 0, ecpm: m.imp ? m.rev / m.imp * 1000 : 0 });
+const nf0 = new Intl.NumberFormat('en-US'), nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v, f) => f === 'int' ? nf0.format(v) : f === 'pct' ? nf2.format(v * 100) + '%' : nf2.format(v);
+
+const visibleKids = n => (n.kids || []).filter(k => !S.hideInactive || k.active);
+function topLevel() {
+  let a = data.filter(x => !S.hideInactive || x.active);
+  if (S.startLevel === 1) a = a.flatMap(x => visibleKids(x));
+  return a;
+}
+function sorted(list) {
+  return list.map(n => ({ n, m: derive(metrics(n)) }))
+    .sort((x, y) => S.listorder === 'name' ? x.n.name.localeCompare(y.n.name) * S.dir : (x.m[S.listorder] - y.m[S.listorder]) * S.dir);
+}
+
+const CHEV = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>';
+const KIND = { a: 'Advertiser', c: 'Campaign', b: 'Banner' };
+const ENT = { a: ['advertisers', 'bg-blue-lt'], c: ['campaigns', 'bg-green-lt'], b: ['banners', 'bg-orange-lt'] };
+const NUM = 'text-end text-nowrap';
+
+function rowsFor(list, depth, parentImp) {
+  let html = '';
+  for (const { n, m } of sorted(list)) {
+    const kids = visibleKids(n), key = n.type + n.id, open = S.expanded.has(key);
+    const share = parentImp ? m.imp / parentImp : 0;
+    html += `<tr class="${depth === 2 ? 'bg-body-tertiary' : ''}">
+      <td><div class="d-flex align-items-center gap-2" style="padding-inline-start:${depth * 26}px;min-width:0">
+        <button class="btn btn-sm btn-icon btn-ghost-secondary twisty ${kids.length ? '' : 'invisible'}" data-toggle="${key}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(n.name)}">${CHEV}</button>
+        <span class="avatar avatar-xs ${ENT[n.type][1]}" title="${KIND[n.type]}">${icon(ENT[n.type][0])}</span>
+        <a class="text-reset text-truncate ${depth ? '' : 'fw-semibold'}" href="${n.type === 'a' ? 'history.html' : '#'}" title="${KIND[n.type]} history"><bdi>${esc(n.name)}</bdi></a>
+        ${n.active ? '' : '<span class="badge bg-secondary-lt">Inactive</span>'}
+      </div></td>
+      ${COLS.map(c => `<td class="${NUM}">${fmt(m[c.k], c.fmt)}${c.k === 'imp' && parentImp ? `<div class="share-bar progress progress-sm ms-auto mt-1" style="width:4rem" title="${nf2.format(share * 100)}% of ${depth ? 'parent' : 'total'} impressions"><div class="progress-bar" style="width:${Math.max(2, share * 100).toFixed(1)}%" role="progressbar" aria-valuenow="${(share * 100).toFixed(1)}" aria-valuemin="0" aria-valuemax="100" aria-label="${nf2.format(share * 100)}% of ${depth ? 'parent' : 'total'}"></div></div>` : ''}</td>`).join('')}
+    </tr>`;
+    if (open && kids.length) html += rowsFor(kids, depth + 1, m.imp);
+  }
+  return html;
+}
+
+function render() {
+  const th = (k, label, cls = '') => `<th class="${cls}" ${S.listorder === k ? `aria-sort="${S.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button class="table-sort ${S.listorder === k ? (S.dir > 0 ? 'asc' : 'desc') : ''}" data-sort="${k}">${label}</button></th>`;
+  $('#headRow').innerHTML = th('name', 'Name') + COLS.map(c => th(c.k, c.name, 'text-end')).join('');
+
+  $('#rangeText').textContent = S.preset === 'all_stats' ? 'All statistics' : (days() === 1 ? dmy(S.start) : `${dmy(S.start)} to ${dmy(S.end)} · ${days()} days`);
+
+  const top = topLevel();
+  const tot = derive(top.reduce((acc, n) => { const m = metrics(n); for (const i in acc) acc[i] += m[i]; return acc; }, { imp: 0, clk: 0, rev: 0, req: 0, conv: 0 }));
+
+  if (S.empty || !top.length) {
+    $('#tilesBox').hidden = true;
+    $('#rows').innerHTML = `<tr><td colspan="${COLS.length + 1}"><div class="empty">
+      <div class="empty-icon">${icon('chart')}</div>
+      <p class="empty-title">No statistics</p>
+      <p class="empty-subtitle text-secondary">There are currently no statistics available for the period ${dmy(S.start)} to ${dmy(S.end)}</p>
+      <div class="empty-action"><button class="btn" data-preset="all_stats">Show all statistics</button></div></div></td></tr>`;
+    $('#exportBtn').disabled = true;
+    $('#footSummary').textContent = '';
+    return;
+  }
+  $('#exportBtn').disabled = false;
+  $('#tilesBox').hidden = false;
+
+  $('#tilesBox').innerHTML = COLS.map((c, i) => `<div class="col-6 col-sm-4 col-lg"><div class="card card-sm"><div class="card-body">
+      <div class="subheader">${i ? '' : '<span class="note" title="3">3</span>'}${c.name}</div>
+      <div class="h1 mb-0 mt-1 text-nowrap">${fmt(tot[c.k], c.fmt)}</div></div></div></div>`).join('');
+
+  $('#rows').innerHTML =
+    `<tr class="bg-body-tertiary fw-bold"><td>Total</td>${COLS.map(c => `<td class="${NUM}">${fmt(tot[c.k], c.fmt)}</td>`).join('')}</tr>` +
+    rowsFor(top, 0, tot.imp);
+
+  const hidden = S.hideInactive ? (S.startLevel ? data.flatMap(a => a.kids) : data).filter(x => !x.active).length : 0;
+  const lvlName = S.startLevel ? 'campaign(s)' : 'advertiser(s)';
+  $('#hiddenNote').hidden = !hidden;
+  $('#hiddenNote').innerHTML = `${hidden} inactive ${lvlName} hidden · <a href="#" data-showall>Show All</a>`;
+  $('#footSummary').textContent = `${top.length} ${S.startLevel ? 'campaigns' : 'advertisers'}`;
+}
+
+/* ---------- Events ---------- */
+$('#preset').onchange = e => setPreset(e.target.value);
+['#pStart', '#pEnd'].forEach(s => $(s).oninput = () => { $('#preset').value = 'specific'; $('#applyBtn').hidden = false; });
+$('#applyBtn').onclick = () => {
+  let a = new Date($('#pStart').value), b = new Date($('#pEnd').value);
+  if (isNaN(a) || isNaN(b)) return;
+  if (a > b) [a, b] = [b, a];
+  S.start = a; S.end = b; S.preset = 'specific'; $('#applyBtn').hidden = true; render();
+};
+$('#hideInactive').onchange = e => { S.hideInactive = e.target.checked; render(); };
+$('#hideParents').onchange = e => { S.startLevel = e.target.checked ? 1 : 0; render(); };
+$('#expandAll').onclick = () => { data.forEach(a => { S.expanded.add('a' + a.id); a.kids.forEach(c => S.expanded.add('c' + c.id)); }); render(); };
+$('#collapseAll').onclick = () => { S.expanded.clear(); render(); };
+$('#exportBtn').onclick = () => App.toast('Your Excel export is being generated and will download shortly.');
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle],[data-sort],[data-showall],[data-preset]');
+  if (t?.dataset.toggle) { const k = t.dataset.toggle; S.expanded.has(k) ? S.expanded.delete(k) : S.expanded.add(k); render(); }
+  else if (t?.dataset.sort) {
+    const k = t.dataset.sort;
+    if (S.listorder === k) S.dir = -S.dir; else { S.listorder = k; S.dir = k === 'name' ? 1 : -1; }
+    render();
+  }
+  else if (t?.hasAttribute('data-showall')) { S.hideInactive = false; $('#hideInactive').checked = false; render(); }
+  else if (t?.dataset.preset) { $('#mEmpty').checked = false; S.empty = false; setPreset(t.dataset.preset); }
+});
+
+/* Mockup panel */
+$('#mBars').onchange = e => document.body.classList.toggle('no-bars', !e.target.checked);
+$('#mReq').onchange = e => { COLS = e.target.checked ? [COLS_EXTRA[0], ...COLS_DEFAULT, COLS_EXTRA[1]] : COLS_DEFAULT; render(); };
+$('#mWarn').onchange = e => $('#tzWarn').hidden = !e.target.checked;
+$('#mEmpty').onchange = e => { S.empty = e.target.checked; render(); };
+document.addEventListener('rtlchange', () => document.documentElement.style.setProperty('--flip', document.documentElement.dir === 'rtl' ? -1 : 1));
+
+setPreset('last_7_days');
+</script>
+</body>
+</html>

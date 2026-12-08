@@ -20,6 +20,19 @@
   .ico { width: 36px; height: 36px; border-radius: 8px; background: #eef3f8; color: var(--brand-navy); display: grid; place-items: center; flex: none; }
   .ico svg { width: 18px; height: 18px; }
   footer { margin-top: 28px; color: var(--text-3); font-size: 13px; }
+  .readme { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.6; }
+  .readme h2 { font-size: 20px; margin: 28px 0 10px; }
+  .readme h3 { font-size: 16px; margin: 24px 0 8px; }
+  .readme h4 { font-size: 14px; margin: 20px 0 6px; }
+  .readme p, .readme ul, .readme ol { margin: 0 0 12px; }
+  .readme ul, .readme ol { padding-inline-start: 22px; }
+  .readme li { margin: 3px 0; }
+  .readme li > ul { margin: 4px 0 0; }
+  .readme code { font-family: var(--mono); font-size: 12.5px; background: #eef1f4; padding: 1px 4px; border-radius: 4px; }
+  .readme .table-container { overflow-x: auto; margin: 0 0 16px; }
+  .readme table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+  .readme th, .readme td { border: 1px solid var(--border); padding: 6px 10px; text-align: start; vertical-align: top; }
+  .readme th { background: var(--surface-2); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -55,7 +68,9 @@
       <span><b>Statistics: Advertiser history</b><span class="d">Day, week, month, day-of-week and hourly views with a chart, totals and averages, and hourly drill-down.</span></span>
     </a>
   </nav>
-  <footer>Background, sources and next steps: <a href="README.md">README.md</a></footer>
+  <footer>Background on each screen: <a href="README.md">README.md</a> · Same set built with <a href="bulma/index.html">Bulma</a> with <a href="tailwind/index.html">Tailwind + daisyUI</a> and with <a href="tabler/index.html">Tabler</a></footer>
+  <article class="readme" data-readme="FINDINGS.md" aria-label="Findings"></article>
 </main>
+<script src="readme.js"></script>
 </body>
 </html>
