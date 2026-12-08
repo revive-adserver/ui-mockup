@@ -1,6 +1,6 @@
 # UI modernisation mockups: Bulma version
 
-The same six mockups as the parent folder (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Bulma](https://bulma.io/) 1.0.4. The content, mock data, states and annotations are unchanged, so the two sets can be compared screen by screen. Each page's yellow panel links to its original and to the [Tailwind + daisyUI](../tailwind/README.md) and [Tabler](../tabler/README.md) versions.
+The same six mockups as the [original set](../original/README.md) (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Bulma](https://bulma.io/) 1.0.4. The content, mock data, states and annotations are unchanged, so the two sets can be compared screen by screen. Each page's yellow panel links to its original and to the [Tailwind + daisyUI](../tailwind/README.md) and [Tabler](../tabler/README.md) versions.
 
 Open `index.html`, or serve the parent folder (for example `python3 -m http.server`) and go to `/bulma/`. The pages work offline: Bulma is vendored in `vendor/` (MIT licence, in `vendor/LICENSE`), with no CDN and no web fonts.
 

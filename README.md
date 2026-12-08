@@ -1,90 +1,54 @@
-# UI modernisation mockups
+# Revive Adserver UI modernisation mockups
 
-Open `index.html` for the list, or any of `login.html`, `advertisers.html`, `advertiser-edit.html`, `delivery-rules.html`, `stats.html` and `history.html` in a browser; they're self-contained. The same set rebuilt with Bulma is in [`bulma/`](bulma/README.md), with Tailwind + daisyUI in [`tailwind/`](tailwind/README.md), and with Tabler in [`tabler/`](tabler/README.md). In the login mockup, `admin` / `admin` takes you to the advertisers page, and any other credentials show the error state. The yellow panel at the bottom right is not part of the design. Use it to switch between states (errors, empty list, 243 advertisers with a pager, the `$canDelete` permission, the entity-ID preference, RTL). Its "Show annotations" option shows numbered notes that map each part of the design to the template variable, language string or PHP file it comes from.
+Clickable mockups of six admin screens: login, advertisers list, advertiser edit form, delivery rules, statistics and statistics history. They're built only from what Revive Adserver has today, then rebuilt with three CSS frameworks to see which one suits the new Twig screens best. All four sets have the same content, the same states and the same numbered annotations, so they can be compared page by page.
 
-## Statistics mockup (`stats.html`)
+On every page, the yellow panel at the bottom right is not part of the design: it switches states (errors, empty lists, long lists with a pager, permissions, RTL), shows the annotations and links to the same page in the other sets. In the login mockup, `admin` / `admin` signs in.
 
-This is the Manager's default Statistics page, "Advertisers & Campaigns" (`stats.php`, rendered by `Delivery/themes/breakdown_by_entity.html`). It keeps:
+## The four sets
 
-- the same period presets and parameters (`OA_Admin_DaySpan`)
-- the default columns: Impressions, Clicks, CTR, Revenue and eCPM, driven by the `ui_column_*` preferences
-- the Advertiser → Campaign → Banner tree, with per-row and all-rows expand/collapse
-- Hide inactive, with the count of hidden items
-- "Hide parent advertisers" (`startlevel`)
-- column sorting
-- the Total row
-- the timezone notice
-- Excel export
+| Set | Approach | Build step | Shipped to the browser |
+|---|---|---|---|
+| [Original](original/index.html) | Hand-written CSS (`shared.css`) and a little JavaScript, no framework | none | 17 KB CSS (4 KB gzipped) |
+| [Bulma](bulma/index.html) 1.0 | CSS-only framework with named classes; dropdowns, the modal and the mobile menu are wired by our own script | none | 688 KB CSS (69 KB gzipped) |
+| [Tailwind + daisyUI](tailwind/index.html) 4 + 5 | Utility classes in the markup plus daisyUI components; native `<dialog>` and `<details>` for the interactive parts | Tailwind standalone CLI, built CSS committed | 137 KB CSS (22 KB gzipped) |
+| [Tabler](tabler/index.html) 1.8 | Admin kit on Bootstrap 5.3: components plus Bootstrap's JavaScript plugins | none | 765 KB CSS + 209 KB JS (98 + 61 KB gzipped) |
 
-What changes is presentation only:
+The three framework sets use the original set's Revive colours through each framework's theme variables, and each has a light, dark and system theme switch. All four have an RTL toggle.
 
-- The existing Total row is also shown as summary tiles above the table.
-- Choosing a preset applies it immediately; editing a date shows an Apply button.
-- **Proposal:** a small bar under each Impressions value shows that row's share of its parent's impressions (or of the total, for top-level rows). It's on by default and can be switched off in the mockup panel.
+## How much code each needs
 
-There's no time-series chart, because this screen has no per-day data; the chart is on the history page (`history.html`).
+Non-blank lines across the six pages, leaving out mock data, the yellow panel, the annotations and comments ([`count-lines.py`](count-lines.py) produces these):
 
-## History mockup (`history.html`)
+| | Original | Bulma | Tailwind + daisyUI | Tabler |
+|---|---|---|---|---|
+| Our own CSS | 597 | 370 | 85 | 53 |
+| Page HTML | 886 | 579 | 525 | 615 |
+| Class names used in the pages | 619 | 864 | 1,685 | 1,175 |
+| JavaScript | 806 | 909 | 914 | 913 |
 
-This is an advertiser's statistics history (`stats.php?entity=advertiser&breakdown=history`, rendered by `breakdown_by_date.html`). Clicking an advertiser name in `stats.html` opens it.
+- **CSS** is where the frameworks pay off: buttons, forms, tables, tabs, alerts, modals, dropdowns, pagination and menus come ready-made. Tailwind and Tabler leave less than a sixth of the original's CSS.
+- **HTML** is shorter in the framework sets mainly because the header and side menu are drawn by a shared script instead of being repeated on each page. Tailwind's lines are the longest: its class count is roughly double Bulma's.
+- **JavaScript** barely changes, because most of it is page logic (rules, statistics tree, chart). What the framework saves is small: Tabler's plugins and Tailwind's native elements need the least wiring, Bulma the most.
+- **Custom in every set:** the AND/OR pills between delivery rules, the statistics tree, the history chart and its tooltip, and the sticky Save Changes bar.
 
-It keeps:
+## In short
 
-- the entity header and the existing advertiser switcher
-- the three tabs for this page's sibling menu entries
-- the period presets
-- the five "View by" options: Day, Week, Month, Day of week and Hour
-- the same columns
-- the Total and Average rows
-- the link from each day to its hourly breakdown
-- the existing pager rules
+- **Original:** the smallest download and no dependency, but every component is ours to build, document and keep consistent.
+- **Bulma:** a readable, well-known set of class names and no JavaScript, so dropdowns, modals and the mobile menu stay our job. The CSS is large unless trimmed with a Sass build, and a few RTL spots needed patches. [Findings](bulma/FINDINGS.md)
+- **Tailwind + daisyUI:** the least CSS and the smallest framework download, and RTL needed no patches. The cost is a build step that must scan every template (plugins included) for class names, and long class lists that call for Twig macros. [Findings](tailwind/FINDINGS.md)
+- **Tabler:** the most complete component set (toggle pills, empty states, sortable headers, switches) and Bootstrap's widely known class names, which would help plugin authors. It is the heaviest download, and the pages still look recognisably like Tabler. [Findings](tabler/FINDINGS.md)
 
-What changes is presentation:
+In the product, the framework would only be loaded by screens already ported to Twig; the Smarty screens are to be ported and then removed.
 
-- **"View by" moves up.** It sits next to the period selector, because it changes the whole page.
-- **New chart.** It plots the same rows as the table, one metric at a time, on a single axis.
-  - The metric tabs above the chart double as the Total row.
-  - The dashed line is the existing Average row.
-  - Hovering a bar shows every column for that period and highlights the matching table row.
-  - Clicking a day opens its hourly breakdown, just like the date link in the table.
+What the mockups keep from today's Revive, and why, is in the original set's [README](original/README.md) and [findings](original/FINDINGS.md).
 
-## Delivery rules mockup (`delivery-rules.html`)
+## Running them
 
-This is a banner's Delivery Options tab (`banner-acl.php`) and the rule set editor (`channel-acl.php`), both built on `MAX_displayAcls()`. The panel switches between the banner page, a website rule set and a global rule set (under Preferences).
+Each page can be opened directly in a browser. The index pages render Markdown with `readme.js`, which needs HTTP: run `python3 -m http.server` in this folder and open `http://localhost:8000/`.
 
-It keeps:
-
-- the "Add delivery rule" select (`type`, accesskey N, `action[new]`), offering only what each plugin's `isAllowed($page)` allows: no Time rules and no "Site - Delivery Rule Set" in rule sets, Geo rules only with geotargeting
-- per rule: the AND/OR select (`acl[n][logical]`, none on the first rule), the comparison select, the plugin's value field, and Up / Down / Delete (`action[up|down|del][n]`)
-- "Remove all delivery rules" (`action[clear]`)
-- the four existing messages: unsaved changes, cached rules disagree, database error and truncation, and the input errors from `OX_AclCheckInputsFields()`
-- delivery capping per visitor on the banner page (`cap`, `session_capping`, `time[...]`, "-" for none), only when cookies are enabled, plus the campaign's capping when it has any
-
-What changes is presentation:
-
-- **One card per rule** instead of zebra table rows, with the AND/OR select as a pill on a dashed line between two rules, where it applies.
-- **Value fields:** day and hour chips with Weekdays / Weekend / All / Clear shortcuts, checkbox grids with a selected count for countries, languages and rule sets, and name/value fields for Site - Variable.
-- **Grouped rule types:** the select groups the existing "Group - Name" labels with `<optgroup>`.
-- **Campaign capping** becomes a read-only side box instead of a second column.
-- **Save Changes** uses the sticky action bar of the edit forms, with an "Unsaved changes" marker.
-
-Two parts need more than a new template: plugins render their own HTML today, so they would need Twig versions (others keep their HTML inside the card), and showing an error on the rule itself needs `OX_AclCheckInputsFields()` to return errors per rule instead of a flat list. The mockup changes rules in place; the real page can keep posting back for each action.
-
-## Possible later improvements (not in the mockups)
-
-- Filter the current list by name on the client side. The current search opens a separate `admin-search.php` popup.
-- Show a "last used / recently viewed" list on the inventory pages. The account switcher already has the data for this.
-- Add a dark mode, which would need a light version of the logo.
-- Add a campaign count per advertiser. This would need a new query.
-
-## Plan for applying this to the real UI
-
-1. Pull `shared.css` out into a token stylesheet and load it next to the existing CSS (scoped under a body class) so old and new screens can live side by side.
-2. Rebuild `layout/main.html`, `navigation.html` and `sidebar.html` first. Every page uses them, so this gives the most visible change for the least risk.
-3. Rebuild the shared list-table pattern (`tableWrapper`, `ox_column_*`, the pager) once, then roll it out to the `*-index-list.html` templates: advertisers, campaigns, banners, websites, zones and so on.
-4. Do forms (`form/*`, the `*-edit.html` templates) as a separate phase.
-5. Check the RTL languages and the custom-branding colours (`$headerBackgroundColor` and the other two) on each phase.
-
-## Findings
-
-See [FINDINGS.md](FINDINGS.md), which is also shown on `index.html`.
+| Folder | Contents |
+|---|---|
+| `original/` | The original set and its `shared.css` |
+| `bulma/`, `tailwind/`, `tabler/` | One set per framework, with the framework files vendored in `vendor/`, a README on how it is built and a FINDINGS page |
+| `readme.js` | The small Markdown renderer the index pages use |
+| `count-lines.py` | Produces the line counts above |

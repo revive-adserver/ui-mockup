@@ -15,7 +15,6 @@
 
 /* ---------- 1. Shell ---------- */
 [hidden] { display: none !important; }
-[data-bs-theme="dark"] img[src$="logo.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); mix-blend-mode: screen; }
 .navbar-vertical .subheader { font-size: .6875rem; }
 .app-toasts { z-index: 1090; }
 @media (min-width: 992px) { .app-toasts { inset-inline-start: 15rem !important; } }

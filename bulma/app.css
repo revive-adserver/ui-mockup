@@ -44,9 +44,9 @@ code { font-size: .86em; }
 .button.is-plain { background: transparent; border-color: transparent; color: var(--bulma-text); }
 .button.is-plain:hover { background: var(--bulma-scheme-main-ter); }
 
-/* Dark theme: the logo has a dark wordmark. Stopgap until there's a light version of the logo. */
+/* Dark theme: the logo's dark blue and grey wordmark is brightened to read on dark backgrounds */
 [data-theme="dark"] { color-scheme: dark; }
-[data-theme="dark"] img[src$="logo.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); mix-blend-mode: screen; }
+[data-theme="dark"] img[src$="logo.png"] { filter: brightness(2); }
 .theme-switch .button { min-width: 2.25em; }
 
 /* Dark theme: Bulma's is-light variants keep a light background; use its soft/bold shades, which flip with the theme */

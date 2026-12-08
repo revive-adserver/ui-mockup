@@ -152,7 +152,7 @@ const App = {
     el.innerHTML = `<div class="container-fluid">
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span></button>
-      <a href="advertisers.html" class="navbar-brand"><img src="logo.png" height="22" alt="Revive Adserver" class="navbar-brand-image"></a>
+      <a href="advertisers.html" class="navbar-brand navbar-brand-autodark"><img src="logo.png" height="22" alt="Revive Adserver" class="navbar-brand-image"></a>
       <div class="collapse navbar-collapse" id="sidebar-menu">
         <ul class="navbar-nav pt-lg-3">
           <li class="nav-item d-lg-none"><div class="subheader px-3 pt-3 pb-1">Main</div></li>

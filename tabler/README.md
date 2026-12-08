@@ -1,6 +1,6 @@
 # UI modernisation mockups: Tabler version
 
-The same six mockups as the parent folder (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Tabler](https://tabler.io/) 1.8.2, an open-source admin dashboard kit built on Bootstrap 5.3. The content, mock data, states and annotations are unchanged, so the four sets (original, [Bulma](../bulma/README.md), [Tailwind + daisyUI](../tailwind/README.md), Tabler) can be compared screen by screen. Each page's yellow panel links to the other three versions.
+The same six mockups as the [original set](../original/README.md) (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Tabler](https://tabler.io/) 1.8.2, an open-source admin dashboard kit built on Bootstrap 5.3. The content, mock data, states and annotations are unchanged, so the four sets (original, [Bulma](../bulma/README.md), [Tailwind + daisyUI](../tailwind/README.md), Tabler) can be compared screen by screen. Each page's yellow panel links to the other three versions.
 
 Open `index.html`, or serve the parent folder (for example `python3 -m http.server`) and go to `/tabler/`. The pages work offline: Tabler's built CSS and JavaScript are vendored in `vendor/` (MIT licence, see `vendor/README.md`), with no CDN, no web fonts and no build step.
 
@@ -53,7 +53,6 @@ Tabler has no component for these, so they are in `app.css` (about 90 lines, inc
 - the rotating twisty in the statistics tree
 - the metric tabs, the SVG bar chart's colours and the tooltip position on the history page
 - the sticky Save Changes bar
-- the dark-mode logo filter (Tabler's own `navbar-brand-autodark` turns the whole image white)
 - the mockup furniture: yellow panel and numbered notes
 
 ## Findings

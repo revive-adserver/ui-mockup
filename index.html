@@ -4,72 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Revive Adserver · UI mockups</title>
-<link rel="stylesheet" href="shared.css">
+<title>Revive Adserver · UI modernisation mockups</title>
 <style>
-  main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+  :root {
+    color-scheme: light dark;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg: #f4f6f8; --surface: #fff; --surface-2: #f8fafb; --border: #dfe3e8;
+    --text: #1c2733; --text-2: #5a6673; --primary: #1f5f99; --primary-soft: #e8f1f9; --code: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111821; --surface: #18212c; --surface-2: #1d2733; --border: #2a3644;
+      --text: #dde4ec; --text-2: #9aa7b5; --primary: #6ea8e0; --primary-soft: #1b2c40; --code: #222d3a; }
+    header img { filter: brightness(2); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 80px; }
   header img { height: 22px; display: block; margin-bottom: 20px; }
-  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
-  .sub { color: var(--text-2); margin: 0 0 28px; }
-  .list { display: grid; gap: 12px; }
-  .item { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; color: var(--text); text-decoration: none !important; transition: border-color .15s, box-shadow .15s; }
-  .item:hover { border-color: #b9cde2; box-shadow: var(--shadow); }
-  .item b { display: block; font-size: 15px; margin-bottom: 2px; }
-  .item:hover b { color: var(--primary); }
-  .item .d { color: var(--text-2); font-size: 13px; }
-  .ico { width: 36px; height: 36px; border-radius: 8px; background: #eef3f8; color: var(--brand-navy); display: grid; place-items: center; flex: none; }
-  .ico svg { width: 18px; height: 18px; }
-  footer { margin-top: 28px; color: var(--text-3); font-size: 13px; }
-  .readme { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.6; }
-  .readme h2 { font-size: 20px; margin: 28px 0 10px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--text-2); margin: 0 0 28px; font-size: 15px; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .set { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+  .set:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgb(16 24 40 / .08); }
+  .set b { font-size: 16px; color: var(--primary); }
+  .set span { color: var(--text-2); font-size: 13px; }
+  .set small { margin-top: auto; padding-top: 8px; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .readme { margin-top: 36px; line-height: 1.65; }
+  .readme > h2:first-child, .readme > h2:first-child + p { display: none; } /* title and intro are in the header above */
+  .readme h2 { font-size: 20px; margin: 32px 0 10px; padding-top: 20px; border-top: 1px solid var(--border); }
   .readme h3 { font-size: 16px; margin: 24px 0 8px; }
-  .readme h4 { font-size: 14px; margin: 20px 0 6px; }
   .readme p, .readme ul, .readme ol { margin: 0 0 12px; }
   .readme ul, .readme ol { padding-inline-start: 22px; }
-  .readme li { margin: 3px 0; }
-  .readme li > ul { margin: 4px 0 0; }
-  .readme code { font-family: var(--mono); font-size: 12.5px; background: #eef1f4; padding: 1px 4px; border-radius: 4px; }
+  .readme li { margin: 4px 0; }
+  .readme code { font-family: var(--mono); font-size: 12.5px; background: var(--code); padding: 1px 4px; border-radius: 4px; }
   .readme .table-container { overflow-x: auto; margin: 0 0 16px; }
   .readme table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
   .readme th, .readme td { border: 1px solid var(--border); padding: 6px 10px; text-align: start; vertical-align: top; }
   .readme th { background: var(--surface-2); font-weight: 600; }
+  .readme td:not(:first-child) { font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <img src="data:image/png;base64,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" alt="Revive Adserver">
+    <img src="data:image/png;base64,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" alt="Revive Adserver">
     <h1>UI modernisation mockups</h1>
-    <p class="sub">Clickable mockups built only from what Revive Adserver has today. Each page has a yellow panel to switch states and show annotations.</p>
+    <p class="sub">Six admin screens built only from what Revive Adserver has today, then rebuilt with three CSS frameworks to compare them. Same content, states and annotations in every set; the yellow panel on each page switches states and links to the same page in the other sets.</p>
   </header>
-  <nav class="list" aria-label="Mockups">
-    <a class="card item" href="login.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
-      <span><b>Login</b><span class="d">Sign-in card with the real error messages, password reset view and custom-branding option. Try admin / admin.</span></span>
-    </a>
-    <a class="card item" href="advertisers.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
-      <span><b>Advertisers</b><span class="d">Inventory list for a Manager: All/Active filter, sorting, bulk delete, paging, empty state.</span></span>
-    </a>
-    <a class="card item" href="advertiser-edit.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>
-      <span><b>Advertiser properties (edit form)</b><span class="d">HTML_QuickForm page in the new layout: sections, required fields, server and client validation, frozen field, add-new variant.</span></span>
-    </a>
-    <a class="card item" href="delivery-rules.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg></span>
-      <span><b>Delivery rules</b><span class="d">Banner Delivery Options and rule set editor: rule cards with AND/OR connectors, plugin value widgets, reorder, messages, capping per visitor.</span></span>
-    </a>
-    <a class="card item" href="stats.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-      <span><b>Statistics: Advertisers &amp; Campaigns</b><span class="d">Default Statistics page: period selector, totals, Advertiser → Campaign → Banner tree, share bars.</span></span>
-    </a>
-    <a class="card item" href="history.html">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span>
-      <span><b>Statistics: Advertiser history</b><span class="d">Day, week, month, day-of-week and hourly views with a chart, totals and averages, and hourly drill-down.</span></span>
-    </a>
+  <nav class="sets" aria-label="Mockup sets">
+    <a class="set" href="original/index.html"><b>Original</b><span>Hand-written CSS, no framework</span><small>597 lines of CSS · 4 KB gzipped</small></a>
+    <a class="set" href="bulma/index.html"><b>Bulma</b><span>CSS-only framework, named classes</span><small>370 lines of CSS · 69 KB gzipped</small></a>
+    <a class="set" href="tailwind/index.html"><b>Tailwind + daisyUI</b><span>Utilities and components, built CSS</span><small>85 lines of CSS · 22 KB gzipped</small></a>
+    <a class="set" href="tabler/index.html"><b>Tabler</b><span>Bootstrap 5 admin kit, CSS and JS</span><small>53 lines of CSS · 98 + 61 KB gzipped (CSS + JS)</small></a>
   </nav>
-  <footer>Background on each screen: <a href="README.md">README.md</a> · Same set built with <a href="bulma/index.html">Bulma</a> with <a href="tailwind/index.html">Tailwind + daisyUI</a> and with <a href="tabler/index.html">Tabler</a></footer>
-  <article class="readme" data-readme="FINDINGS.md" aria-label="Findings"></article>
+  <article class="readme" data-readme="README.md" aria-label="Comparison"></article>
 </main>
 <script src="readme.js"></script>
 </body>

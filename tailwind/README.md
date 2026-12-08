@@ -1,6 +1,6 @@
 # UI modernisation mockups: Tailwind + daisyUI version
 
-The same six mockups as the parent folder (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Tailwind CSS](https://tailwindcss.com/) 4.3 and the [daisyUI](https://daisyui.com/) 5.8 component plugin. The content, mock data, states and annotations are unchanged, so the sets (original, [Bulma](../bulma/README.md), Tailwind, [Tabler](../tabler/README.md)) can be compared screen by screen. Each page's yellow panel links to the other versions.
+The same six mockups as the [original set](../original/README.md) (login, advertisers list, advertiser edit form, delivery rules, statistics and history), rebuilt with [Tailwind CSS](https://tailwindcss.com/) 4.3 and the [daisyUI](https://daisyui.com/) 5.8 component plugin. The content, mock data, states and annotations are unchanged, so the sets (original, [Bulma](../bulma/README.md), Tailwind, [Tabler](../tabler/README.md)) can be compared screen by screen. Each page's yellow panel links to the other versions.
 
 Open `index.html`, or serve the parent folder (for example `python3 -m http.server`) and go to `/tailwind/`. The pages work offline: `app.css` is the built stylesheet and is committed, so viewing the mockups needs no build.
 

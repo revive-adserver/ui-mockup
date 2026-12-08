@@ -21,7 +21,7 @@ import re
 
 PAGES = ['login', 'advertisers', 'advertiser-edit', 'delivery-rules', 'stats', 'history']
 SETS = [  # (name, folder, shared CSS, shared JS, framework files shipped to the browser)
-    ('Original', '.', ['shared.css'], [], []),
+    ('Original', 'original', ['shared.css'], [], []),
     ('Bulma', 'bulma', ['app.css'], ['app.js'], ['vendor/bulma.min.css']),
     ('Tailwind + daisyUI', 'tailwind', ['src/app.css'], ['app.js'], []),
     ('Tabler', 'tabler', ['app.css'], ['app.js'], ['vendor/tabler.min.css', 'vendor/tabler.min.js']),
