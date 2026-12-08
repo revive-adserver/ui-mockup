@@ -6,7 +6,7 @@ Open `index.html`, or serve the parent folder (for example `python3 -m http.serv
 
 ## How it's built
 
-- **Bulma's default theme.** No Sass build and no theme overrides: colours, the 16px base size, fonts and radii are Bulma's own. `app.css` only adds layout and the mockup furniture, and its custom pieces use Bulma's variables (`--bulma-link`, `--bulma-border`, `--bulma-scheme-main-bis` …), so a brand theme can later be applied by setting Bulma's `--bulma-*-h/s/l` variables in one place.
+- **Revive theme on Bulma's variables.** No Sass build: section 1 of `app.css` sets Bulma's `--bulma-*-h/s/l` variables to the original set's palette (Revive blue for primary and links, its red and green, cool greys), with the system font, a 14px base and the original's radii, plus lighter shades for the dark theme. The custom pieces use Bulma's variables (`--bulma-link`, `--bulma-border`, `--bulma-scheme-main-bis` …), so they follow.
 - **Light, dark or system theme.** Bulma 1.0 ships a dark theme. `app.js` (loaded in `<head>` so there's no flash) writes the chosen theme to `<html data-theme>` and remembers it in `localStorage`; "System" follows `prefers-color-scheme`. The switch is in the user menu, in the yellow panel on the login page, and at the top of the index.
 - **`app.js`** renders the shared navbar and side menu from `<body data-tab data-side>`, and wires the behaviour Bulma leaves to the page: dropdowns, the navbar burger (side menu drawer), modals, notification close buttons and toasts. It also handles the mockup panel's RTL and annotation toggles. Bulma ships no JavaScript.
 

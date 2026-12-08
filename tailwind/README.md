@@ -16,7 +16,7 @@ The new stylesheet would only be loaded by screens rendered with the Twig layout
   TAILWIND=/path/to/tailwindcss-linux-x64 ./build.sh --watch  # rebuild on change
   ```
 - **daisyUI is vendored.** `vendor/daisyui.mjs` and `vendor/daisyui-theme.mjs` are the plugin files from the daisyUI 5.8.3 release (MIT), loaded by the CLI with `@plugin`. No package manager involved.
-- **daisyUI's stock themes.** `light` and `dark`, unchanged. Custom rules use daisyUI's theme variables (`--color-primary`, `--color-base-100` … `--color-base-300`, `--color-base-content`), so a Revive theme would be one `@plugin "daisyui/theme"` block with Revive's colours.
+- **Revive theme.** `src/app.css` re-colours daisyUI's `light` and `dark` themes with two `@plugin "daisyui/theme"` blocks: the original set's palette (Revive blue, navy for the active menu item, its red and green, cool greys), its radii, and flat buttons. Custom rules use the same theme variables (`--color-primary`, `--color-base-100` … `--color-base-300`, `--color-base-content`), so they follow.
 - **Light, dark or system theme.** `app.js` (loaded in `<head>` so there's no flash) writes the chosen theme to `<html data-theme>` and remembers it in `localStorage`; "System" follows `prefers-color-scheme`. Tailwind's `dark:` variant is tied to the same attribute. The switch is in the user menu, in the yellow panel on the login page, and at the top of the index.
 - **`app.js`** renders the shared navbar and side menu from `<body data-tab data-side>`, adds toasts, and has a few lines for the `<details>` dropdowns (close the others, close on an outside click or Escape). The modal, the dropdowns and the mobile drawer are native HTML (`<dialog>`, `<details>`, a checkbox), so they need almost no script. It also handles the mockup panel's RTL and annotation toggles.
 
@@ -44,7 +44,7 @@ Layout (the form grid, cards, spacing, the sticky save bar, the empty states, th
 
 ## What is still custom
 
-daisyUI has no component for these, so they are in `src/app.css` (about 100 lines, including the mockup furniture):
+daisyUI has no component for these, so they are in `src/app.css` (about 130 lines, including the Revive theme and the mockup furniture):
 
 - the side menu sitting under the sticky navbar on wide screens, and the toast position
 - sortable table headers

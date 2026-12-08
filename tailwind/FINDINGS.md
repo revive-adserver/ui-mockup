@@ -8,9 +8,9 @@ The CSS almost disappears; the styling moves into the markup. Non-blank lines ac
 
 | | Original | Bulma | Tailwind + daisyUI |
 |---|---|---|---|
-| Our own CSS (shared file + page styles) | 597 | 352 | 61 (−90%) |
+| Our own CSS (shared file + page styles) | 597 | 370 | 85 (−86%) |
 | Page HTML | 886 | 579 | 525 |
-| Class names used in the pages | 619 | 864 | 1,680 |
+| Class names used in the pages | 619 | 864 | 1,685 |
 | JavaScript (pages + shared file) | 806 | 909 | 914 |
 | CSS shipped to the browser | 17 KB (4 KB gzipped) | 688 KB with `app.css` (69 KB gzipped) | 137 KB (22 KB gzipped), built |
 
@@ -30,4 +30,4 @@ The CSS almost disappears; the styling moves into the markup. Non-blank lines ac
 - **Dark theme.** Free for every daisyUI component; custom CSS uses the theme variables (`--color-base-*`, `--color-primary`) with `color-mix()` for tints, so it follows too. Borders based on `--color-base-300` were too faint in dark mode for chips and the rule connector, so those mix from `--color-base-content` instead. The logo needs the same inversion stopgap as the Bulma set.
 - **Preflight.** Tailwind's reset removes heading, list and button styles. Fine for Twig-only screens (the plan), but rendered Markdown and any untouched plugin HTML need explicit styles; the index page has a small `.md` block for that.
 - **QuickForm.** The renderer would emit `input`, `select`, `textarea` and `checkbox` classes and a grid row per element, one card per header. Client-side errors need jquery.validate set to `errorElement: 'p'`, `errorClass: 'label text-error'`, with a `highlight` callback that adds `input-error`.
-- **Customisation.** A Revive theme is one `@plugin "daisyui/theme"` block of CSS variables, and since they are plain variables, custom-branding colours could also be set at runtime without a rebuild.
+- **Customisation.** The Revive theme is one `@plugin "daisyui/theme"` block of CSS variables per mode, about 25 lines in all, and since they are plain variables, custom-branding colours could also be set at runtime without a rebuild.

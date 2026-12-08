@@ -8,7 +8,7 @@ Only a little. Non-blank lines across the six pages (mock data, the yellow mocku
 
 | | Original | Bulma |
 |---|---|---|
-| Our own CSS (shared file + page styles) | 597 | 352 (−41%) |
+| Our own CSS (shared file + page styles) | 597 | 370 (−38%) |
 | Page HTML | 886 | 579 |
 | JavaScript (pages + shared file) | 806 | 909 |
 | Third-party CSS | none | Bulma, 678 KB (66 KB gzipped) |
@@ -24,7 +24,7 @@ What Bulma adds is a documented, well-known set of class names that contributors
 
 - **Size.** `bulma.min.css` is 678 KB, 66 KB gzipped, against about 9 KB for the shared CSS of the original set. A Sass build of only the components listed above would cut that a lot, but it needs a build step, which the original set avoids.
 - **RTL.** Bulma 1.0 mostly uses logical properties, so switching direction works. A few spots still needed patches in `app.css`: the navbar dropdown arrow, the `select` arrow, the nested menu border and the breadcrumb separator.
-- **Density.** Bulma's defaults are roomy at 16px; toolbars use `is-small` controls. An earlier pass with a 14px base and Revive colours looked off, because Bulma's light and dark shades are tuned for its own colours: a brand theme needs those shade variables set too.
+- **Density.** Bulma's defaults are roomy at 16px; toolbars use `is-small` controls. The Revive theme brings it down to 14px. An earlier attempt looked off because Bulma's text-on-colour and on-page shades (`--bulma-*-invert-l`, `--bulma-*-on-scheme-l`) are tuned for its own colours; setting those as well, for both light and dark, fixed it.
 - **QuickForm.** The horizontal form maps well onto a QuickForm renderer: one `field is-horizontal` per element, one `card` per header. Client-side errors need jquery.validate set to `errorElement: 'p'` and `errorClass: 'help is-danger'`, with a `highlight` callback that adds `is-danger` to the input.
 - **Dark theme.** Mostly free: every Bulma component switches. The custom CSS had to use Bulma's theme-aware shades (`--bulma-*-soft` / `-bold`, `--bulma-scheme-main`) instead of fixed ones (`-95`, `-dark`), and three things needed care. Bulma's `is-light` notifications and tags and `is-white` buttons stay light in dark mode (overridden in `app.css`), and the logo has a dark wordmark on a white background, shown inverted as a stopgap until there's a light logo.
 - **Customisation.** Theming through CSS variables would also suit Revive's custom-branding colours: they could be written into the same variables at runtime.

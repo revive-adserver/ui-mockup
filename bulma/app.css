@@ -2,12 +2,30 @@
  * Revive Adserver UI mockups: Bulma 1.0 flavour.
  *
  * Bulma does almost all of the work. This file only:
- *   1. keeps Bulma's default theme (the brand-coloured variant can come back here later),
+ *   1. sets the Revive theme through Bulma's own variables (colours, radius, size),
  *   2. adds the app shell (navbar + side menu + content) that Bulma has no single component for,
  *   3. adds the mockup-only bits: the yellow state panel, numbered notes and toasts.
  */
 
-/* ---------- 1. Theme: plain Bulma defaults (no colour, size or font overrides) ---------- */
+/* ---------- 1. Theme: Revive colours, radius and density through Bulma's variables ---------- */
+:root {
+  --bulma-scheme-h: 210; --bulma-scheme-s: 16%;            /* cool greys, as in the original */
+  --bulma-primary-h: 208deg; --bulma-primary-s: 66%; --bulma-primary-l: 36%; /* Revive blue #1f5f99 */
+  --bulma-primary-invert-l: 100%; --bulma-primary-on-scheme-l: 36%;
+  --bulma-link-h: 208deg; --bulma-link-s: 66%; --bulma-link-l: 36%;
+  --bulma-link-invert-l: 100%; --bulma-link-on-scheme-l: 36%;
+  --bulma-danger-h: 4deg; --bulma-danger-s: 76%; --bulma-danger-l: 40%; --bulma-danger-invert-l: 100%; --bulma-danger-on-scheme-l: 40%;
+  --bulma-success-h: 110deg; --bulma-success-s: 59%; --bulma-success-l: 30%; --bulma-success-invert-l: 100%; --bulma-success-on-scheme-l: 30%;
+  --bulma-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bulma-body-size: 14px;
+  --bulma-radius-small: 4px; --bulma-radius: 6px; --bulma-radius-medium: 8px; --bulma-radius-large: 10px;
+}
+[data-theme="dark"] {
+  --bulma-primary-l: 45%; --bulma-primary-on-scheme-l: 68%;
+  --bulma-link-l: 45%; --bulma-link-on-scheme-l: 68%;
+  --bulma-danger-l: 48%; --bulma-danger-on-scheme-l: 68%;
+  --bulma-success-l: 36%; --bulma-success-on-scheme-l: 62%;
+}
 :root {
   --app-bg: var(--bulma-background);
   --app-side-w: 228px;
@@ -75,7 +93,7 @@ code { font-size: .86em; }
 .app-side .menu-list ul { border-inline-start-color: var(--app-border); }
 .app-side hr { margin: .6rem .5rem; background: var(--app-border); height: 1px; }
 .app-main { flex: 1; min-width: 0; padding: 1.5rem 1.75rem 6rem; }
-.app-main > .container { max-width: 1240px; margin: 0; }
+.app-main > .container { max-width: 1240px; margin-inline: auto; }
 
 /* Page header (title + count + actions) */
 .page-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }

@@ -4,6 +4,15 @@
  * (--tblr-primary, --tblr-border-color, --tblr-bg-surface …) so they follow the light and dark modes.
  */
 
+/* ---------- 0. Revive theme: Tabler derives hover, light, text and dark-mode shades from these ---------- */
+:root, [data-bs-theme] {
+  --tblr-primary: #1f5f99; --tblr-primary-rgb: 31, 95, 153;          /* Revive blue */
+  --tblr-danger: #b42318; --tblr-danger-rgb: 180, 35, 24;
+  --tblr-success: #2f7a1f; --tblr-success-rgb: 47, 122, 31;
+  --tblr-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+[data-bs-theme="dark"] { --tblr-primary: #3b7cc0; --tblr-primary-rgb: 59, 124, 192; --tblr-danger: #d9443a; --tblr-danger-rgb: 217, 68, 58; }
+
 /* ---------- 1. Shell ---------- */
 [hidden] { display: none !important; }
 [data-bs-theme="dark"] img[src$="logo.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); mix-blend-mode: screen; }

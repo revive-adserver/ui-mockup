@@ -8,9 +8,9 @@ The least custom CSS of the four, with markup between Bulma's and Tailwind's. No
 
 | | Original | Bulma | Tailwind + daisyUI | Tabler |
 |---|---|---|---|---|
-| Our own CSS (shared file + page styles) | 597 | 352 | 61 | 47 (−92%) |
+| Our own CSS (shared file + page styles) | 597 | 370 | 85 | 54 (−91%) |
 | Page HTML | 886 | 579 | 525 | 615 |
-| Class names used in the pages | 619 | 864 | 1,680 | 1,173 |
+| Class names used in the pages | 619 | 864 | 1,685 | 1,173 |
 | JavaScript (pages + shared file) | 806 | 909 | 914 | 913 |
 | CSS shipped to the browser | 17 KB (4 KB gzipped) | 688 KB (69 KB gzipped) | 137 KB (22 KB gzipped), built | 765 KB (98 KB gzipped) |
 | JavaScript shipped by the framework | none | none | none | 209 KB (61 KB gzipped) |
@@ -23,7 +23,7 @@ The least custom CSS of the four, with markup between Bulma's and Tailwind's. No
 ## Trade-offs
 
 - **Size.** The heaviest set: Tabler's CSS is all of Bootstrap plus Tabler's own components, 98 KB gzipped, and the JavaScript adds 61 KB gzipped (it includes plugins these screens don't use: date picker, dropzone, sortable, input masks…). Trimming means Tabler's Sass and JS sources with a build step, which the vendored files avoid.
-- **It's a look, not just a toolkit.** Tabler is an opinionated admin theme: these pages look like Tabler's demo dashboard. That is fast to reach and consistent, but Revive would look like many other Tabler-based admin panels unless the theme variables are changed.
+- **It's a look, not just a toolkit.** Tabler is an opinionated admin theme: these pages look like Tabler's demo dashboard. That is fast to reach and consistent, and Revive's colours (section 0 of `app.css`, seven lines) make it look less like a stock Tabler panel, though the layout still reads as Tabler.
 - **Bootstrap familiarity.** Bootstrap's class names (`btn`, `form-control`, `row`/`col`, `dropdown`, `modal`) are the most widely known of the frameworks compared, which helps contributors and plugin authors. Bootstrap 5 needs no jQuery; the jQuery Revive already loads for its own scripts can stay alongside.
 - **RTL** needs a second stylesheet (`tabler.rtl.min.css`), chosen by the layout from the text direction. Once switched, nothing needed patching.
 - **Dark theme.** Bootstrap 5.3 colour modes switch every component, and the `-lt` colours (badges, the annotation card, the capping box) adapt too. One catch: Tabler's `navbar-brand-autodark` makes any logo plain white, so the logo uses the same inversion stopgap as the other sets.

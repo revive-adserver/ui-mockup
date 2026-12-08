@@ -10,6 +10,31 @@
 @plugin "../vendor/daisyui.mjs" {
   themes: light --default, dark --prefersdark;
 }
+/* Revive theme: daisyUI's light and dark themes, re-coloured with the original palette */
+@plugin "../vendor/daisyui-theme.mjs" {
+  name: "light";
+  default: true;
+  --color-base-100: #ffffff; --color-base-200: #f4f6f8; --color-base-300: #dfe3e8; --color-base-content: #1c2733;
+  --color-primary: #1f5f99; --color-primary-content: #ffffff;
+  --color-neutral: #173a5e; --color-neutral-content: #ffffff;
+  --color-accent: #4f9a2a; --color-accent-content: #ffffff;
+  --color-success: #2f7a1f; --color-success-content: #ffffff;
+  --color-error: #b42318; --color-error-content: #ffffff;
+  --radius-selector: .25rem; --radius-field: .375rem; --radius-box: .625rem;
+  --depth: 0;
+}
+@plugin "../vendor/daisyui-theme.mjs" {
+  name: "dark";
+  prefersdark: true;
+  --color-base-100: #18212c; --color-base-200: #111821; --color-base-300: #2a3644; --color-base-content: #dde4ec;
+  --color-primary: #3b7cc0; --color-primary-content: #ffffff;
+  --color-neutral: #0d1c2e; --color-neutral-content: #dde4ec;
+  --color-accent: #5fae37; --color-accent-content: #0d1a06;
+  --color-success: #4c9a36; --color-success-content: #ffffff;
+  --color-error: #d9443a; --color-error-content: #ffffff;
+  --radius-selector: .25rem; --radius-field: .375rem; --radius-box: .625rem;
+  --depth: 0;
+}
 /* dark: utilities follow the resolved theme on <html data-theme>, not just the OS setting */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

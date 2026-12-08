@@ -10,7 +10,7 @@ As with the other sets, the stylesheet would only be loaded by screens rendered 
 
 ## How it's built
 
-- **Tabler's default theme**, unchanged: no Sass build and no overrides. `app.css` only adds what Tabler has no component for, using Tabler's CSS variables (`--tblr-primary`, `--tblr-border-color`, `--tblr-bg-surface` …), so a brand theme can later be applied through those variables or Tabler's `data-bs-theme-primary` / `tabler-themes.css` options.
+- **Revive theme on Tabler's variables.** No Sass build: section 0 of `app.css` sets `--tblr-primary`, `--tblr-danger` and `--tblr-success` to the original set's colours (and lighter ones for dark mode) plus the system font. Tabler derives hover, `-lt`, text and dark-mode shades from them, and its 14px base and 6px radius already match the original. The rest of `app.css` adds what Tabler has no component for, using the same variables (`--tblr-primary`, `--tblr-border-color`, `--tblr-bg-surface` …).
 - **Light, dark or system theme.** Bootstrap 5.3 colour modes: `app.js` (loaded in `<head>` so there's no flash) writes the chosen mode to `<html data-bs-theme>` and remembers it in `localStorage`; "System" follows `prefers-color-scheme`. The switch is in the user menu, in the yellow panel on the login page, and at the top of the index.
 - **JavaScript.** `vendor/tabler.min.js` bundles Bootstrap's plugins and exposes them as `window.tabler`, so dropdowns, the modal, the collapsing side menu and toasts work from `data-bs-*` attributes. `app.js` renders the shared header and side menu from `<body data-tab data-side>`, adds toasts, and handles the mockup panel's RTL and annotation toggles.
 - **RTL.** Tabler ships a separate right-to-left stylesheet, `tabler.rtl.min.css`. The RTL toggle swaps the `<link id="tablerCss">`; in Revive the layout would pick the file from `$phpAds_TextDirection`.
@@ -46,7 +46,7 @@ As with the other sets, the stylesheet would only be loaded by screens rendered 
 
 ## What is still custom
 
-Tabler has no component for these, so they are in `app.css` (about 80 lines, including the mockup furniture):
+Tabler has no component for these, so they are in `app.css` (about 90 lines, including the Revive theme and the mockup furniture):
 
 - the AND/OR pill between delivery rules, with the geometry tuned in the original mockup
 - the six-column grid for the hour picker
