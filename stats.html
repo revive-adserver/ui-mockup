@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertisers &amp; Campaigns · Statistics · Revive Adserver (mockup)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .note { inset-inline-start: -28px; }
+
+  /* Period bar (showDaySpanSelector) */
+  .period { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 12px; margin-bottom: 16px; }
+  .period .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .period select.input, .period input.input { height: 34px; }
+  .period select.input { width: 170px; padding-inline-end: 28px; }
+  .period input[type="date"] { width: 150px; }
+  .period .dash { color: var(--text-3); padding-bottom: 8px; }
+  .period .range-text { margin-inline-start: auto; color: var(--text-2); font-size: 13px; padding-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+  .alert-warn { background: #fff7e6; border-color: #f5d9a0; color: #6b4a00; margin-bottom: 16px; }
+
+  /* Summary tiles = the existing Total row, lifted out */
+  .tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tile .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile { padding: 14px 16px; }
+  .tile .k { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .tile .v { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  /* Stats tree table */
+  .stats-table th.num, .stats-table td.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stats-table th.num .sort { flex-direction: row-reverse; }
+  .stats-table tbody td { height: 42px; }
+  .stats-table tr.total td { background: var(--surface-2); font-weight: 650; border-bottom: 1px solid var(--border); position: sticky; top: 94px; z-index: 4; }
+  .stats-table tr.lvl-1 td { background: #fcfdfe; }
+  .stats-table tr.lvl-2 td { background: #f9fafc; }
+  .stats-table tr:hover td { background: #f3f6f9; }
+  .tree { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .twisty { width: 22px; height: 22px; display: grid; place-items: center; border: 0; background: none; border-radius: 4px; color: var(--text-3); cursor: pointer; flex: none; padding: 0; }
+  .twisty:hover { background: #e9eef3; color: var(--text); }
+  .twisty svg { width: 14px; height: 14px; transition: transform .15s; }
+  [dir="rtl"] .twisty svg { transform: scaleX(-1); }
+  .twisty[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .twisty.leaf { visibility: hidden; }
+  .ent-ico.sm { width: 22px; height: 22px; border-radius: 5px; }
+  .ent-ico.sm svg { width: 13px; height: 13px; }
+  .ent-ico.camp { background: #edf6e8; color: #2f6b18; }
+  .ent-ico.ban { background: #f3eefa; color: #5b3d8a; }
+  .tree a { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree a:hover { color: var(--primary); }
+  .lvl-1 .tree a, .lvl-2 .tree a { font-weight: 500; }
+  .ent-kind { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+
+  /* Share-of-parent bar in the Impressions cell (proposal) */
+  .bar-cell { position: relative; }
+  .bar-cell .bar { position: absolute; inset-inline-end: 12px; bottom: 6px; width: 64px; height: 4px; border-radius: 2px; background: #e8edf2; overflow: hidden; }
+  .bar-cell .bar i { display: block; height: 100%; border-radius: 2px; background: #6f9cc6; }
+  .bar-cell { padding-bottom: 6px !important; }
+  body.no-bars .bar { display: none; }
+
+  .tree-tools { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-2); font-size: 13px; user-select: none; }
+  .switch input { appearance: none; width: 30px; height: 18px; border-radius: 999px; background: #cfd6de; position: relative; cursor: pointer; margin: 0; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: inset-inline-start .15s; }
+  .switch input:checked { background: var(--primary); }
+  .switch input:checked::after { inset-inline-start: 14px; }
+
+  .foot-links { display: flex; gap: 16px; align-items: center; }
+  .scroll-x { overflow: visible; }
+
+  @media (max-width: 900px) {
+    .period .range-text { margin-inline-start: 0; width: 100%; }
+    .scroll-x { overflow-x: auto; }
+    .stats-table thead th, .stats-table tr.total td { position: static; }
+    .ent-kind { display: none; }
+    .tiles { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== HEADER (same shell as advertisers.html) =================== -->
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="logo" href="advertisers.html"><img src="data:image/png;base64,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" alt="Revive Adserver"></a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#">Home</a>
+    <a href="#" aria-current="page">Statistics</a>
+    <a href="advertisers.html">Inventory</a>
+    <a href="#">Preferences</a>
+  </nav>
+  <div class="spacer"></div>
+  <form class="search" role="search" onsubmit="event.preventDefault()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input class="input" type="search" name="keyword" placeholder="Search inventory" aria-label="Search advertisers, campaigns, banners, websites and zones">
+    <span class="kbd">/</span>
+  </form>
+  <div class="dd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false">
+      <span class="acct-label"><small>Working as</small><b>Default manager</b></span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu" style="width:300px">
+      <div class="lbl">Switch to</div>
+      <input class="input" type="search" placeholder="Search accounts…" aria-label="Search accounts">
+      <div class="lbl">Recently used</div>
+      <a href="#" aria-current="true">Default manager <span class="acct-type">Manager</span></a>
+      <a href="#">Administrator account <span class="acct-type">Admin</span></a>
+      <a href="#">Northwind Media <span class="acct-type">Manager</span></a>
+    </div>
+  </div>
+  <div class="dd">
+    <button class="dd-trigger" aria-haspopup="true" aria-expanded="false" aria-label="User menu for admin">
+      <span class="avatar">A</span>
+      <svg class="chev" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+    </button>
+    <div class="dd-panel" role="menu">
+      <div class="lbl">Signed in as <b style="text-transform:none;color:var(--text)">admin</b></div>
+      <a href="#">User Preferences</a>
+      <a href="#" target="help">Help</a>
+      <hr>
+      <a href="login.html">Logout</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Statistics left menu for a Manager ($aLeftMenuNav) -->
+  <aside class="sidebar" aria-label="Statistics">
+    <div class="mobile-only" style="margin-bottom:12px">
+      <div class="lbl">Main</div>
+      <nav><a href="#">Home</a><a href="#" aria-current="page">Statistics</a><a href="advertisers.html">Inventory</a><a href="#">Preferences</a></nav>
+      <div class="sep" style="height:1px;background:var(--border);margin:10px 6px"></div>
+    </div>
+    <div class="lbl">Statistics</div>
+    <nav>
+      <a href="#" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg>Advertisers &amp; Campaigns</a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Websites &amp; Zones</a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Global Statistics</a>
+      <div class="sep"></div>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Advanced Reports</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="content-inner">
+
+      <span class="note" style="top:6px" title="1">1</span>
+      <div class="page-head">
+        <div style="flex:1 1 240px;min-width:0"><h1>Advertisers &amp; Campaigns</h1></div>
+        <button class="btn" id="exportBtn" accesskey="e">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Export Statistics to Excel
+        </button>
+      </div>
+
+      <!-- ===== Period selector ===== -->
+      <span class="note" style="top:62px" title="2">2</span>
+      <form class="card period" id="periodForm" onsubmit="event.preventDefault()">
+        <div class="field">
+          <label for="preset">Period</label>
+          <select class="input" id="preset" name="period_preset">
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="this_week">This week</option>
+            <option value="last_7_days" selected>Last 7 days</option>
+            <option value="last_week">Last week</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+            <option value="all_stats">All statistics</option>
+            <option value="specific">Specific dates</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pStart">From</label>
+          <input class="input" type="date" id="pStart" name="period_start">
+        </div>
+        <span class="dash">–</span>
+        <div class="field">
+          <label for="pEnd" class="sr-only">to</label>
+          <span style="font-size:12px;height:18px" aria-hidden="true">&nbsp;</span>
+          <input class="input" type="date" id="pEnd" name="period_end">
+        </div>
+        <button class="btn btn-primary" id="applyBtn" hidden>Apply</button>
+        <span class="range-text" id="rangeText"></span>
+      </form>
+
+      <div class="alert alert-warn" id="tzWarn" hidden role="status">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.3 2.9a2 2 0 013.4 0l6 10.5A2 2 0 0116 16.4H4a2 2 0 01-1.7-3l6-10.5zM10 7a.8.8 0 00-.8.8v3.4a.8.8 0 001.6 0V7.8A.8.8 0 0010 7zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+        <span>Some of these statistics were logged in a non-UTC timezone, and may not be displayed in the correct timezone.</span>
+      </div>
+
+      <!-- ===== Totals as tiles ===== -->
+      <span class="note" style="top:150px" title="3">3</span>
+      <section class="tiles" id="tiles" aria-label="Totals for the selected period"></section>
+
+      <!-- ===== Tree table ===== -->
+      <div class="card" id="tableCard">
+        <span class="note" style="top:14px" title="4">4</span>
+        <div class="toolbar">
+          <label class="switch"><input type="checkbox" id="hideInactive"> Hide inactive</label>
+          <span class="hidden-note" id="hiddenNote" hidden></span>
+          <label class="switch"><input type="checkbox" id="hideParents"> Hide parent advertisers</label>
+          <div class="tree-tools">
+            <button class="btn btn-ghost" id="expandAll" accesskey="e">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg>Expand all</button>
+            <button class="btn btn-ghost" id="collapseAll" accesskey="c">
+              <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 7l5 5-5 5"/></svg>Collapse all</button>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <table class="stats-table">
+            <thead><tr id="headRow"></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="footSummary"></span>
+          <span class="foot-links"><a href="#" title="Preferences › User Interface Preferences">Choose columns…</a></span>
+        </div>
+      </div>
+
+      <div class="notes-list" style="margin-inline:0">
+        <h3>Annotations — mapping to the current implementation</h3>
+        <ol>
+          <li><b>Page.</b> <code>stats.php</code> → <code>OA_Admin_Statistics_Delivery_Controller_GlobalAdvertiser</code>, rendered by <code>Delivery/themes/breakdown_by_entity.html</code>. Left menu is the Manager's Statistics section (<code>strClientsAndCampaigns</code>, <code>strAffiliatesAndZones</code>, <code>strGlobalHistory</code>, <code>strAdvancedReports</code>). "Export Statistics to Excel" is the same link (<code>plugin=advertiser:statshistory</code>), promoted to a button.</li>
+          <li><b>Period.</b> Same <code>period_preset</code> / <code>period_start</code> / <code>period_end</code> parameters and the same presets as <code>OA_Admin_DaySpan</code> (today … all_stats, specific). Picking a preset applies immediately and fills the dates; editing a date switches to "Specific dates" and shows Apply — replacing the small blue "go" arrow. The resolved range is spelled out on the right. The non-UTC timezone notice (<code>strWarningInaccurateStats</code>) keeps its place under the period.</li>
+          <li><b>Totals.</b> The existing <i>Total</i> row (<code>aTotal</code>), also shown as tiles so the headline numbers are visible without reading the table. Tiles follow the same visible columns and order as the table (the <code>ui_column_*</code> preferences and their ranks); no new metrics. Numbers use the existing formatting (<code>phpAds_formatNumber</code>; 2 decimals for money, <code>ui_percentage_decimals</code> for CTR).</li>
+          <li><b>Tree.</b> Same Advertiser → Campaign → Banner hierarchy, per-row expand/collapse (<code>expand=</code>/<code>collapse=</code>), Expand all / Collapse all (with their access keys), Hide inactive / Show All with the hidden count (<code>hiddenEntitiesText</code>), and the level switch (<code>startlevel</code>, "Hide/Show parent advertisers"). Names link to the entity's history page as today. Columns sortable via the same <code>listorder</code>/<code>orderdirection</code>. "Choose columns…" links to where columns are configured today (User Interface Preferences) — no new in-page column picker.</li>
+          <li><b>One proposal:</b> the thin bar under Impressions shows each row's share of its parent's impressions — pure presentation of numbers already on the row. Toggle it in the mockup panel to compare.</li>
+        </ol>
+        <p style="margin:10px 0 0"><b>Not added on purpose:</b> time-series charts, comparisons with a previous period, or spend/budget pacing. This screen has no per-day data today; a chart belongs on the <i>history</i> breakdown (<code>breakdown_by_date.html</code>), which would be a good next mockup.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label><input type="checkbox" id="mBars" checked> Share bars (proposal)</label>
+  <label><input type="checkbox" id="mReq"> Extra columns: Requests, Conversions</label>
+  <label><input type="checkbox" id="mWarn"> Non-UTC timezone notice</label>
+  <label><input type="checkbox" id="mEmpty"> No statistics for period</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+/* ---------- Columns (ui_column_* prefs, default set + optional) ---------- */
+const COLS_DEFAULT = [
+  { k: 'imp', name: 'Impressions', fmt: 'int' },
+  { k: 'clk', name: 'Clicks', fmt: 'int' },
+  { k: 'ctr', name: 'CTR', fmt: 'pct' },
+  { k: 'rev', name: 'Revenue', fmt: 'money' },
+  { k: 'ecpm', name: 'eCPM', fmt: 'money' },
+];
+const COLS_EXTRA = [{ k: 'req', name: 'Requests', fmt: 'int' }, { k: 'conv', name: 'Conversions', fmt: 'int' }];
+let COLS = COLS_DEFAULT;
+
+/* ---------- Mock data: fictitious advertisers, campaigns, banners ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const R = rng(42);
+const tree = [
+  ["Acme Outdoor Gear", 1, [["Winter Sale 2026", 1, ["Leaderboard 728x90", "Skyscraper 160x600", "MPU 300x250"]], ["Brand Awareness Q4", 1, ["Billboard 970x250", "Mobile 320x50"]]]],
+  ["Bluefin Travel", 1, [["Ski Holidays", 1, ["MPU 300x250", "Half page 300x600"]], ["Last Minute Deals", 0, ["Leaderboard 728x90"]]]],
+  ["Contoso Advertising", 1, [["House Ads", 1, ["Text ad", "MPU 300x250"]]]],
+  ["Driftwood Coffee Roasters", 0, [["Autumn Blend Launch", 0, ["MPU 300x250"]]]],
+  ["Fabrikam Motors", 1, [["New Model Launch", 1, ["Billboard 970x250", "Video pre-roll", "Leaderboard 728x90"]], ["Dealer Network", 1, ["MPU 300x250"]]]],
+  ["Harbor City Bank", 1, [["Mortgage Rates", 1, ["Leaderboard 728x90", "MPU 300x250"]], ["Savings Account", 0, ["Mobile 320x50"]]]],
+  ["Lumen Electronics", 1, [["Black Friday", 1, ["Billboard 970x250", "MPU 300x250", "Mobile 320x50"]]]],
+  ["Tailspin Toys", 1, [["Holiday Gift Guide", 1, ["Half page 300x600", "MPU 300x250"]]]],
+];
+let nid = 1;
+const data = tree.map(([name, act, camps]) => ({
+  id: nid++, type: 'a', name, active: !!act,
+  kids: camps.map(([cn, cact, bans]) => {
+    const cpm = +(0.8 + R() * 4).toFixed(2);
+    return { id: nid++, type: 'c', name: cn, active: !!(act && cact), kids: bans.map(bn => {
+      const imp = Math.round((act && cact ? 12000 : 1500) * (0.3 + R() * 3.2));
+      const clk = Math.round(imp * (0.0008 + R() * 0.006));
+      return { id: nid++, type: 'b', name: bn, active: !!(act && cact), base: { imp, clk, cpm, req: Math.round(imp * (1.02 + R() * .1)), conv: Math.round(clk * R() * .08) } };
+    })};
+  })
+}));
+
+/* ---------- State (mirrors the URL params of stats.php) ---------- */
+const S = { preset: 'last_7_days', start: null, end: null, hideInactive: false, startLevel: 0, expanded: new Set(), listorder: 'name', dir: 1, empty: false };
+data.slice(0, 2).forEach(a => S.expanded.add('a' + a.id));
+
+const TODAY = new Date(Date.UTC(2026, 11, 8));
+const DAY = 864e5;
+const iso = d => d.toISOString().slice(0, 10);
+const dmy = d => iso(d).split('-').reverse().join('-');
+function presetRange(p) {
+  const t = +TODAY, wd = (TODAY.getUTCDay() + 6) % 7; // week starts Monday (ui_week_start_day=1)
+  const m0 = Date.UTC(2026, 11, 1), lm0 = Date.UTC(2026, 10, 1), lm1 = Date.UTC(2026, 10, 30);
+  return ({
+    today: [t, t], yesterday: [t - DAY, t - DAY], this_week: [t - wd * DAY, t],
+    last_7_days: [t - 6 * DAY, t], last_week: [t - (wd + 7) * DAY, t - (wd + 1) * DAY],
+    this_month: [m0, t], last_month: [lm0, lm1], all_stats: [Date.UTC(2024, 2, 4), t]
+  })[p];
+}
+function setPreset(p) {
+  S.preset = p;
+  if (p !== 'specific') { const [a, b] = presetRange(p); S.start = new Date(a); S.end = new Date(b); }
+  $('#preset').value = p;
+  $('#pStart').value = iso(S.start); $('#pEnd').value = iso(S.end);
+  $('#applyBtn').hidden = true;
+  render();
+}
+const days = () => Math.round((S.end - S.start) / DAY) + 1;
+
+/* ---------- Metrics ---------- */
+function metrics(n) {
+  if (n.base) {
+    const f = days() * (S.preset === 'today' ? 0.55 : 1);
+    const imp = Math.round(n.base.imp * f), clk = Math.round(n.base.clk * f), rev = imp / 1000 * n.base.cpm;
+    return { imp, clk, rev, req: Math.round(n.base.req * f), conv: Math.round(n.base.conv * f) };
+  }
+  const m = { imp: 0, clk: 0, rev: 0, req: 0, conv: 0 };
+  visibleKids(n).forEach(k => { const x = metrics(k); for (const i in m) m[i] += x[i]; });
+  return m;
+}
+const derive = m => ({ ...m, ctr: m.imp ? m.clk / m.imp : 0, ecpm: m.imp ? m.rev / m.imp * 1000 : 0 });
+const nf0 = new Intl.NumberFormat('en-US'), nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v, f) => f === 'int' ? nf0.format(v) : f === 'pct' ? nf2.format(v * 100) + '%' : nf2.format(v);
+
+const visibleKids = n => (n.kids || []).filter(k => !S.hideInactive || k.active);
+function topLevel() {
+  let a = data.filter(x => !S.hideInactive || x.active);
+  if (S.startLevel === 1) a = a.flatMap(x => visibleKids(x));
+  return a;
+}
+function sorted(list) {
+  return list.map(n => ({ n, m: derive(metrics(n)) }))
+    .sort((x, y) => S.listorder === 'name' ? x.n.name.localeCompare(y.n.name) * S.dir : (x.m[S.listorder] - y.m[S.listorder]) * S.dir);
+}
+
+const ICON = {
+  a: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg>',
+  c: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3v-4"/></svg>',
+  b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>',
+  sort: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 5l4 5H6z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const KIND = { a: 'Advertiser', c: 'Campaign', b: 'Banner' };
+const ICOCLS = { a: '', c: 'camp', b: 'ban' };
+
+function rowsFor(list, depth, parentImp) {
+  let html = '';
+  for (const { n, m } of sorted(list)) {
+    const kids = visibleKids(n), key = n.type + n.id, open = S.expanded.has(key);
+    const share = parentImp ? m.imp / parentImp : 0;
+    html += `<tr class="lvl-${depth}">
+      <td><div class="tree" style="padding-inline-start:${depth * 26}px">
+        <button class="twisty ${kids.length ? '' : 'leaf'}" data-toggle="${key}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(n.name)}">${ICON.chev}</button>
+        <span class="ent-ico sm ${ICOCLS[n.type]}" title="${KIND[n.type]}">${ICON[n.type]}</span>
+        <a href="${n.type === 'a' ? 'history.html' : '#'}" title="${KIND[n.type]} history"><bdi>${esc(n.name)}</bdi></a>
+        ${n.active ? '' : '<span class="badge-inactive">Inactive</span>'}
+      </div></td>
+      ${COLS.map(c => `<td class="num ${c.k === 'imp' ? 'bar-cell' : ''}">${fmt(m[c.k], c.fmt)}${c.k === 'imp' && parentImp ? `<span class="bar" role="img" aria-label="${nf2.format(share * 100)}% of ${depth ? 'parent' : 'total'}" title="${nf2.format(share * 100)}% of ${depth ? 'parent' : 'total'} impressions"><i style="width:${Math.max(2, share * 100).toFixed(1)}%"></i></span>` : ''}</td>`).join('')}
+    </tr>`;
+    if (open && kids.length) html += rowsFor(kids, depth + 1, m.imp);
+  }
+  return html;
+}
+
+function render() {
+  // Header
+  const th = (k, label, cls = '') => `<th class="${cls}" ${S.listorder === k ? `aria-sort="${S.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button class="sort" data-sort="${k}" ${S.listorder === k ? 'aria-sort' : ''}>${label} ${ICON.sort}</button></th>`;
+  $('#headRow').innerHTML = th('name', 'Name') + COLS.map(c => th(c.k, c.name, 'num')).join('');
+
+  // Range text
+  $('#rangeText').textContent = S.preset === 'all_stats' ? 'All statistics' : (days() === 1 ? dmy(S.start) : `${dmy(S.start)} to ${dmy(S.end)} · ${days()} days`);
+
+  const top = topLevel();
+  const tot = derive(top.reduce((acc, n) => { const m = metrics(n); for (const i in acc) acc[i] += m[i]; return acc; }, { imp: 0, clk: 0, rev: 0, req: 0, conv: 0 }));
+
+  if (S.empty || !top.length) {
+    $('#tiles').innerHTML = '';
+    $('#rows').innerHTML = `<tr><td colspan="${COLS.length + 1}" style="height:auto;background:#fff"><div class="empty">
+      <div class="ill">${ICON.chart}</div><h2>No statistics</h2>
+      <p>There are currently no statistics available for the period ${dmy(S.start)} to ${dmy(S.end)}</p>
+      <button class="btn" data-preset="all_stats">Show all statistics</button></div></td></tr>`;
+    $('#exportBtn').disabled = true;
+    $('#footSummary').textContent = '';
+    return;
+  }
+  $('#exportBtn').disabled = false;
+
+  $('#tiles').innerHTML = COLS.map(c => `<div class="card tile"><div class="k">${c.name}</div><div class="v">${fmt(tot[c.k], c.fmt)}</div></div>`).join('');
+
+  $('#rows').innerHTML =
+    `<tr class="total"><td>Total</td>${COLS.map(c => `<td class="num">${fmt(tot[c.k], c.fmt)}</td>`).join('')}</tr>` +
+    rowsFor(top, 0, tot.imp);
+
+  // Hidden count
+  const hidden = S.hideInactive ? (S.startLevel ? data.flatMap(a => a.kids) : data).filter(x => !x.active).length : 0;
+  const lvlName = S.startLevel ? 'campaign(s)' : 'advertiser(s)';
+  $('#hiddenNote').hidden = !hidden;
+  $('#hiddenNote').innerHTML = `${hidden} inactive ${lvlName} hidden · <a data-showall>Show All</a>`;
+  $('#footSummary').textContent = `${top.length} ${S.startLevel ? 'campaigns' : 'advertisers'}`;
+}
+
+/* ---------- Events ---------- */
+$('#preset').onchange = e => setPreset(e.target.value);
+['#pStart', '#pEnd'].forEach(s => $(s).oninput = () => { $('#preset').value = 'specific'; $('#applyBtn').hidden = false; });
+$('#applyBtn').onclick = () => {
+  let a = new Date($('#pStart').value), b = new Date($('#pEnd').value);
+  if (isNaN(a) || isNaN(b)) return;
+  if (a > b) [a, b] = [b, a];
+  S.start = a; S.end = b; S.preset = 'specific'; $('#applyBtn').hidden = true; render();
+};
+$('#hideInactive').onchange = e => { S.hideInactive = e.target.checked; render(); };
+$('#hideParents').onchange = e => { S.startLevel = e.target.checked ? 1 : 0; render(); };
+$('#expandAll').onclick = () => { data.forEach(a => { S.expanded.add('a' + a.id); a.kids.forEach(c => S.expanded.add('c' + c.id)); }); render(); };
+$('#collapseAll').onclick = () => { S.expanded.clear(); render(); };
+$('#exportBtn').onclick = () => toast('Your Excel export is being generated and will download shortly.');
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle],[data-sort],[data-showall],[data-preset]');
+  if (t?.dataset.toggle) { const k = t.dataset.toggle; S.expanded.has(k) ? S.expanded.delete(k) : S.expanded.add(k); render(); }
+  else if (t?.dataset.sort) {
+    const k = t.dataset.sort;
+    if (S.listorder === k) S.dir = -S.dir; else { S.listorder = k; S.dir = k === 'name' ? 1 : -1; }
+    render();
+  }
+  else if (t?.hasAttribute('data-showall')) { S.hideInactive = false; $('#hideInactive').checked = false; render(); }
+  else if (t?.dataset.preset) { $('#mEmpty').checked = false; S.empty = false; setPreset(t.dataset.preset); }
+
+  const dd = e.target.closest('.dd');
+  $$('.dd').forEach(d => { if (d !== dd) d.classList.remove('open'); });
+  if (e.target.closest('.dd-trigger')) dd.classList.toggle('open');
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $$('.dd').forEach(d => d.classList.remove('open')); document.body.classList.remove('nav-open'); }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('.search input').focus(); }
+});
+$('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
+
+function toast(html) {
+  const el = document.createElement('div');
+  el.className = 'alert alert-success toast';
+  el.innerHTML = `<span>${html}</span><button class="x" aria-label="Dismiss">&times;</button>`;
+  el.querySelector('.x').onclick = () => el.remove();
+  $('#toasts').append(el); setTimeout(() => el.remove(), 4000);
+}
+
+/* Mockup panel */
+$('#mBars').onchange = e => document.body.classList.toggle('no-bars', !e.target.checked);
+$('#mReq').onchange = e => { COLS = e.target.checked ? [COLS_EXTRA[0], ...COLS_DEFAULT, COLS_EXTRA[1]] : COLS_DEFAULT; render(); };
+$('#mWarn').onchange = e => $('#tzWarn').hidden = !e.target.checked;
+$('#mEmpty').onchange = e => { S.empty = e.target.checked; render(); };
+$('#mRtl').onchange = e => document.documentElement.dir = e.target.checked ? 'rtl' : 'ltr';
+$('#mNotes').onchange = e => document.body.classList.toggle('show-notes', e.target.checked);
+
+setPreset('last_7_days');
+</script>
+</body>
+</html>

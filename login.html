@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Login · Revive Adserver (mockup)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(1200px 500px at 50% -200px, #e3ecf4 0%, transparent 70%),
+      var(--bg);
+  }
+  main {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 16px;
+  }
+  .card {
+    position: relative;
+    width: 100%; max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 32px 32px 24px;
+  }
+  .brand { display: flex; justify-content: center; margin-bottom: 24px; min-height: 28px; align-items: center; }
+  .brand img { height: 22px; }
+  .brand .brand-name { font-size: 20px; font-weight: 700; color: var(--brand-navy); letter-spacing: -.01em; }
+
+  h1 { font-size: 20px; margin: 0 0 4px; text-align: center; font-weight: 650; letter-spacing: -.01em; }
+  .sub { margin: 0 0 24px; color: var(--text-2); text-align: center; }
+
+  form { display: flex; flex-direction: column; gap: 16px; }
+  .pw-wrap { position: relative; }
+  .pw-wrap .input { padding-inline-end: 42px; }
+  .pw-toggle {
+    position: absolute; inset-inline-end: 4px; top: 4px;
+    width: 30px; height: 30px; border: 0; background: transparent; border-radius: var(--radius-sm);
+    color: var(--text-3); cursor: pointer; display: grid; place-items: center;
+  }
+  .pw-toggle:hover { color: var(--text); background: var(--surface-2); }
+  .pw-toggle svg { width: 18px; height: 18px; }
+  .capslock { display: none; font-size: 12px; color: #8a5a00; }
+  .capslock.on { display: block; }
+
+  .btn-block { width: 100%; justify-content: center; height: 40px; font-size: 15px; }
+  .btn-block[aria-busy="true"] { opacity: .8; pointer-events: none; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  [aria-busy="true"] .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .divider { border: 0; border-top: 1px solid var(--border); margin: 20px 0 14px; }
+  .aux { text-align: center; font-size: 13px; }
+  .back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+
+  footer { text-align: center; padding: 16px; color: var(--text-3); font-size: 12px; }
+
+  [hidden] { display: none !important; }
+  .note { inset-inline-start: -10px; }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="card">
+
+    <span class="note" style="top:28px" title="1">1</span>
+    <div class="brand" id="brand">
+      <!-- Default: product logo. Custom branding replaces this with $logoFileUrl or $applicationName -->
+      <img src="data:image/png;base64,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" alt="Revive Adserver" id="brandLogo">
+      <span class="brand-name" id="brandName" hidden>Acme Ad Platform</span>
+    </div>
+
+    <!-- ============ LOGIN VIEW (login.html) ============ -->
+    <section id="viewLogin">
+      <h1>Welcome to <span class="appName">Revive Adserver</span></h1>
+      <p class="sub">Enter your username and password to log in</p>
+
+      <span class="note" style="top:150px" title="2">2</span>
+      <div class="alert alert-error" role="alert" id="loginError" hidden style="margin-bottom:16px">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+        <span id="loginErrorText">The username and/or password were not correct. Please try again.</span>
+      </div>
+
+      <form id="loginForm" method="post" action="index.php" novalidate>
+        <!-- unchanged: <input type="hidden" name="oa_cookiecheck" value="{$sessionID}"> -->
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="capslock" id="capsWarn" role="status">Caps Lock is on</span>
+        </div>
+
+        <span class="note" style="top:338px" title="3">3</span>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Login</span>
+        </button>
+      </form>
+
+      <hr class="divider">
+      <p class="aux"><a href="#" data-goto="recover">Request a password reset email</a></p>
+    </section>
+
+    <!-- ============ PASSWORD RESET VIEW (password-recovery.php) ============ -->
+    <section id="viewRecover" hidden>
+      <span class="note" style="top:96px" title="4">4</span>
+      <h1>Password reset</h1>
+      <p class="sub">Enter your email address below to receive a password reset email</p>
+
+      <div class="alert alert-success" role="status" id="recoverSent" hidden style="margin-bottom:16px">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg>
+        <span>If the address is registered, a password reset email has been sent.</span>
+      </div>
+
+      <form id="recoverForm" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input class="input" type="email" id="email" name="email" autocomplete="email" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Proceed</button>
+      </form>
+
+      <hr class="divider">
+      <p class="aux"><a href="#" class="back" data-goto="login">&larr; Back to login</a></p>
+    </section>
+
+  </div>
+</main>
+
+
+<div class="notes-list">
+  <h3>Annotations — mapping to the current implementation</h3>
+  <ol>
+    <li><b>Branding.</b> Honours the existing custom-branding options in <code>layout/branding.html</code>: <code>$logoFileUrl</code> (custom logo), <code>$applicationName</code> (text name, also used in "Welcome to …"), otherwise the product logo. Toggle "Custom branding" to preview.</li>
+    <li><b>Messages.</b> Single slot for <code>$message</code>, as today. Real strings: <code>strUsernameOrPasswordWrong</code>, <code>strEnterBoth</code>, <code>strSessionIDNotMatch</code>. Rendered with <code>role="alert"</code> so screen readers announce it. Inline required-field check is client-side only and mirrors <code>strEnterBoth</code>; server stays authoritative.</li>
+    <li><b>Same form contract.</b> Same field names (<code>username</code>, <code>password</code>, <code>login</code>), same hidden <code>oa_cookiecheck</code>, same <code>autocomplete</code> hints — the auth backend does not change. Added: show-password toggle, Caps Lock hint, busy state to prevent double submit. Deliberately <i>not</i> added: "remember me", email login, SSO — none exist in Revive today.</li>
+    <li><b>Password reset.</b> Existing <code>password-recovery.php</code> flow (<code>strPwdRecEnterEmail</code>) restyled in the same card, so the two screens feel like one place. Shown here as a client-side switch only for the mockup; in reality it stays a separate page. The confirmation text should stay non-committal (doesn't reveal whether an email is registered) — worth checking what the current page prints.</li>
+  </ol>
+  <p style="margin:10px 0 0">Also: fully responsive, RTL-safe (uses logical CSS properties — try the RTL toggle; Revive ships RTL languages via <code>$phpAds_TextDirection</code>), no external fonts/CDNs, no layout tables.</p>
+</div>
+
+<!-- Mockup controls (not part of the design) -->
+<div class="mock-panel">
+  <h4>Mockup states</h4>
+  <label>Message
+  </label>
+  <select id="mState">
+    <option value="">None</option>
+    <option value="wrong">Wrong credentials (strUsernameOrPasswordWrong)</option>
+    <option value="both">Missing field (strEnterBoth)</option>
+    <option value="cookie">Session cookie (strSessionIDNotMatch)</option>
+  </select>
+  <label><input type="checkbox" id="mBrand"> Custom branding ($applicationName)</label>
+  <label><input type="checkbox" id="mRtl"> RTL direction</label>
+  <label><input type="checkbox" id="mNotes"> Show annotations</label>
+  <div class="hint">Submit the form or click "Request a password reset" to see other states.</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const msgs = {
+  wrong: "The username and/or password were not correct. Please try again.",
+  both: "Please enter both your username and password",
+  cookie: "Session cookie error, please log in again"
+};
+function showError(key) {
+  const box = $('#loginError');
+  if (!key) { box.hidden = true; ['#username','#password'].forEach(s => $(s).removeAttribute('aria-invalid')); return; }
+  $('#loginErrorText').textContent = msgs[key];
+  box.hidden = false;
+  if (key === 'wrong') $('#password').setAttribute('aria-invalid', 'true');
+}
+$('#mState').onchange = e => showError(e.target.value);
+
+$('#pwToggle').onclick = () => {
+  const p = $('#password'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('#pwToggle').setAttribute('aria-pressed', show);
+  $('#pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('#password').addEventListener('keyup', e => $('#capsWarn').classList.toggle('on', e.getModifierState && e.getModifierState('CapsLock')));
+
+$('#loginForm').onsubmit = e => {
+  e.preventDefault();
+  const u = $('#username').value.trim(), p = $('#password').value;
+  if (!u || !p) {
+    showError('both');
+    if (!u) $('#username').setAttribute('aria-invalid', 'true');
+    if (!p) $('#password').setAttribute('aria-invalid', 'true');
+    (!u ? $('#username') : $('#password')).focus();
+    return;
+  }
+  const b = $('#loginBtn'); b.setAttribute('aria-busy', 'true');
+  setTimeout(() => {
+    b.removeAttribute('aria-busy');
+    if (u === 'admin' && p === 'admin') { location.href = 'advertisers.html'; return; }
+    showError('wrong'); $('#password').value = ''; $('#password').focus();
+  }, 700);
+};
+['#username', '#password'].forEach(s => $(s).addEventListener('input', () => $(s).removeAttribute('aria-invalid')));
+
+document.querySelectorAll('[data-goto]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  const r = a.dataset.goto === 'recover';
+  $('#viewLogin').hidden = r; $('#viewRecover').hidden = !r;
+  $('#recoverSent').hidden = true;
+  (r ? $('#email') : $('#username')).focus();
+});
+$('#recoverForm').onsubmit = e => { e.preventDefault(); $('#recoverSent').hidden = false; };
+
+$('#mBrand').onchange = e => {
+  const on = e.target.checked;
+  $('#brandLogo').hidden = on; $('#brandName').hidden = !on;
+  document.querySelectorAll('.appName').forEach(n => n.textContent = on ? 'Acme Ad Platform' : 'Revive Adserver');
+};
+$('#mRtl').onchange = e => document.documentElement.dir = e.target.checked ? 'rtl' : 'ltr';
+$('#mNotes').onchange = e => document.body.classList.toggle('show-notes', e.target.checked);
+
+$('#username').focus(); // replaces login_focus()
+</script>
+</body>
+</html>
